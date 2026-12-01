@@ -3,6 +3,7 @@ import type { Component } from "solid-js";
 type DocFrontmatter = {
   title: string;
   description: string;
+  group: string;
   order: number;
 };
 
@@ -43,6 +44,10 @@ function isDocFrontmatter(value: unknown): value is DocFrontmatter {
     return false;
   }
 
+  if (!("group" in value) || typeof value.group !== "string") {
+    return false;
+  }
+
   if (!("order" in value) || typeof value.order !== "number") {
     return false;
   }
@@ -65,6 +70,18 @@ function getDocEntry(path: string, module: DocModule): DocEntry {
 export const docs = Object.entries(docModules)
   .map(([path, module]) => getDocEntry(path, module))
   .toSorted((left, right) => left.order - right.order);
+
+export type DocGroup = { name: string; entries: DocEntry[] };
+
+export const docGroups: DocGroup[] = docs.reduce<DocGroup[]>(
+  (groups, entry) => {
+    const group = groups.find((item) => item.name === entry.group);
+    if (group) group.entries.push(entry);
+    else groups.push({ name: entry.group, entries: [entry] });
+    return groups;
+  },
+  [],
+);
 
 const docsBySlug = Object.fromEntries(
   docs.map((entry) => [entry.slug, entry]),

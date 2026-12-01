@@ -23,6 +23,18 @@
   font-weight: var(--font-weight-semibold);
 }
 
+.indexGroup {
+  margin-bottom: 32px;
+}
+
+.groupName {
+  max-width: 660px;
+  margin: 0 auto 8px;
+  color: var(--foreground-tertiary);
+  font-size: 0.8125rem;
+  font-weight: var(--font-weight-medium);
+}
+
 .docList {
   display: flex;
   flex-direction: column;

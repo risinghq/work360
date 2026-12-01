@@ -1,6 +1,7 @@
 import { useParams } from "@solidjs/router";
 import { Show } from "solid-js";
 
+import { DocsShell } from "~/features/docs/components/docs-shell";
 import { getDocBySlug } from "~/features/docs/registry";
 
 import styles from "./docs.module.css";
@@ -11,7 +12,7 @@ export default function DocSlugPage() {
   const doc = () => getDocBySlug(params.slug);
 
   return (
-    <div class={styles.page}>
+    <DocsShell>
       <Show when={doc()}>
         {(entry) => {
           const Content = entry().content;
@@ -29,6 +30,6 @@ export default function DocSlugPage() {
       <Show when={!doc()}>
         <p class={styles.notFound}>Página no encontrada.</p>
       </Show>
-    </div>
+    </DocsShell>
   );
 }
