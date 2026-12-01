@@ -172,6 +172,15 @@ function CaseIndex(props: { views: CaseView[]; defaultView: CaseView }) {
       canSave: hasPermission(currentUser(), "view:manage"),
     },
     source: cases.source,
+    kanban: {
+      groupBy: type().stages.map((stage) => ({
+        key: stage.key,
+        label: stage.name,
+        of: (row) => row.statuses[stage.key] ?? "Sin estado",
+      })),
+      label: (row) => row.legalName ?? row.ruc,
+      detail: (row) => row.holderName,
+    },
     onRowOpen: (row) => navigate(`/cases/${row.id}`),
     rowOpenIndicator: "route",
     emptyState: view().waiting

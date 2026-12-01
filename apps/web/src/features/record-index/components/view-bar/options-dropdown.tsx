@@ -5,6 +5,7 @@ import CalendarDays from "~/components/icons/calendar-days";
 import Check from "~/components/icons/check";
 import ChevronRight from "~/components/icons/chevron-right";
 import GripVertical from "~/components/icons/grip-vertical";
+import LayoutDashboard from "~/components/icons/layout-dashboard";
 import Link from "~/components/icons/link";
 import List from "~/components/icons/list";
 import { Checkbox } from "~/components/ui/input/checkbox";
@@ -20,6 +21,7 @@ type OptionsContentId = "menu" | "fields" | "layout";
 const LAYOUTS = [
   { id: "table", label: "Tabla", icon: List },
   { id: "calendar", label: "Calendario", icon: CalendarDays },
+  { id: "kanban", label: "Kanban", icon: LayoutDashboard },
 ] as const;
 
 export function OptionsDropdown(props: { onClose: () => void }) {
@@ -76,7 +78,11 @@ export function OptionsDropdown(props: { onClose: () => void }) {
               />
               <div class={sharedStyles.menuScrollable}>
                 <div class={sharedStyles.menuListbox} role="listbox">
-                  <For each={LAYOUTS}>
+                  <For
+                    each={LAYOUTS.filter((option) =>
+                      recordIndex.layout?.available.includes(option.id),
+                    )}
+                  >
                     {(option) => (
                       <button
                         type="button"
@@ -200,9 +206,11 @@ export function OptionsDropdown(props: { onClose: () => void }) {
               </span>
               <span class={styles.columnLabel}>Disposición</span>
               <span class={styles.visibleCount}>
-                {recordIndex.layout?.value() === "calendar"
-                  ? "Calendario"
-                  : "Tabla"}
+                {
+                  LAYOUTS.find(
+                    (option) => option.id === recordIndex.layout?.value(),
+                  )?.label
+                }
               </span>
               <ChevronRight size={14} />
             </button>

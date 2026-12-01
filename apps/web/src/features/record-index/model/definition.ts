@@ -13,6 +13,7 @@ import type {
   DataGridLoadMore,
   DataGridRowOpenIndicator,
 } from "~/features/data-grid/model/types";
+import type { KanbanConfig } from "~/features/record-index/components/kanban";
 import type { TileColor } from "~/shared/ui/tile-color";
 
 import type {
@@ -89,6 +90,9 @@ export type RecordIndexDefinition<T extends { id: string }> = Omit<
       to: (row: T, start: number) => void;
     };
   };
+  // Lets the list show as a board of columns, one per value of a field. Cards
+  // open the row; moving a card is left out where a change needs a form.
+  kanban?: KanbanConfig<T>;
   onRowIntent?: (rowId: string) => void;
   rowOpenIndicator?: DataGridRowOpenIndicator;
   loadMore?: Accessor<DataGridLoadMore>;

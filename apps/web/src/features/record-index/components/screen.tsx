@@ -6,6 +6,7 @@ import { createRecordIndexController } from "../model/controller";
 import type { RecordIndexDefinition } from "../model/definition";
 import { RecordIndexCalendar } from "./calendar";
 import { RecordIndexHeader } from "./header";
+import { RecordIndexKanban } from "./kanban";
 import { RecordIndexPageHeader } from "./record-index-page-header";
 import { RecordIndexTableContainer } from "./table-container";
 
@@ -31,13 +32,29 @@ export function RecordIndexScreen<T extends { id: string }>(props: {
         <RecordIndexHeader />
         <Show
           when={
-            controller.layout?.value() === "calendar" &&
-            controller.definition.calendar
+            controller.layout?.value() === "kanban" &&
+            controller.definition.kanban
           }
-          fallback={<RecordIndexTableContainer controller={controller} />}
+          fallback={
+            <Show
+              when={
+                controller.layout?.value() === "calendar" &&
+                controller.definition.calendar
+              }
+              fallback={<RecordIndexTableContainer controller={controller} />}
+            >
+              {(config) => (
+                <RecordIndexCalendar
+                  rows={controller.source().rows}
+                  config={config()}
+                  onOpen={(row) => controller.definition.onRowOpen?.(row)}
+                />
+              )}
+            </Show>
+          }
         >
           {(config) => (
-            <RecordIndexCalendar
+            <RecordIndexKanban
               rows={controller.source().rows}
               config={config()}
               onOpen={(row) => controller.definition.onRowOpen?.(row)}

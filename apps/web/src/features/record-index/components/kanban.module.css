@@ -1,0 +1,65 @@
+.kanban {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spacing-2, 8px);
+  min-height: 0;
+  padding: var(--spacing-2, 8px) var(--spacing-4, 16px);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2, 8px);
+  color: var(--muted-foreground);
+  font-size: var(--font-size-sm, 13px);
+}
+
+.board {
+  display: flex;
+  flex: 1;
+  gap: var(--spacing-2, 8px);
+  min-height: 0;
+  overflow: auto;
+}
+
+.column {
+  display: flex;
+  flex: 0 0 260px;
+  flex-direction: column;
+  gap: var(--spacing-1, 4px);
+  padding: var(--spacing-2, 8px);
+  overflow-y: auto;
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 8px;
+  background: var(--muted, #f3f4f6);
+}
+
+.columnTitle {
+  margin: 0 0 var(--spacing-1, 4px);
+  font-size: var(--font-size-sm, 13px);
+  font-weight: 600;
+}
+
+.count {
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--spacing-2, 8px);
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 6px;
+  background: var(--background, #fff);
+  color: var(--foreground, #111827);
+  text-align: left;
+  cursor: pointer;
+}
+
+.detail {
+  color: var(--muted-foreground);
+  font-size: var(--font-size-sm, 13px);
+}

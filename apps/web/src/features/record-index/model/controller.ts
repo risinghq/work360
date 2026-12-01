@@ -82,15 +82,16 @@ export type RecordIndexUiController = {
   };
   details?: RecordIndexViewDetails;
   search?: RecordIndexSearchControl;
-  // Present when the object can show as a calendar. Like Twenty's view type,
+  // Present when the object can show beyond a table. Like Twenty's view type,
   // it is picked in Options > Disposición.
   layout?: {
+    available: ReadonlyArray<RecordIndexLayout>;
     value: Accessor<RecordIndexLayout>;
     set: (layout: RecordIndexLayout) => void;
   };
 };
 
-export type RecordIndexLayout = "table" | "calendar";
+export type RecordIndexLayout = "table" | "calendar" | "kanban";
 
 export type RecordIndexController<T extends { id: string }> = Omit<
   RecordIndexUiController,
@@ -361,7 +362,18 @@ export function createRecordIndexController<T extends { id: string }>(
       : undefined,
     details: createViewDetails(definition, savedView),
     search: definition.search,
-    layout: definition.calendar ? { value: layout, set: setLayout } : undefined,
+    layout:
+      definition.calendar || definition.kanban
+        ? {
+            available: [
+              "table",
+              ...(definition.calendar ? (["calendar"] as const) : []),
+              ...(definition.kanban ? (["kanban"] as const) : []),
+            ],
+            value: layout,
+            set: setLayout,
+          }
+        : undefined,
   } satisfies RecordIndexController<T>;
 
   return controller;
