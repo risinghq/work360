@@ -17,16 +17,20 @@ test.describe("unknown lead", () => {
       },
     });
 
+    // The worker's server serves every spec it runs, so only the log this
+    // request wrote counts.
+    const logged = workerServer.output().length;
     const response = await client.get(`/records/${UNKNOWN_LEAD_ID}`);
     await response.body();
     await client.dispose();
+    const output = workerServer.output().slice(logged);
 
     expect(response.status()).toBe(200);
 
     // Unhandled rejections are logged by runtime-lifecycle and reported to
     // Sentry from the same handler.
-    expect(workerServer.output()).not.toContain("unhandled_rejection");
-    expect(workerServer.output()).not.toContain("action_fault");
+    expect(output).not.toContain("unhandled_rejection");
+    expect(output).not.toContain("action_fault");
   });
 
   // A client navigation reads the lead through a server function, so the
