@@ -79,6 +79,10 @@ export function MeetingList() {
     object: { label: "Reuniones", icon: CalendarDays, color: "purple" },
     columns: COLUMNS,
     source: meetings.source,
+    calendar: {
+      start: (meeting) => meeting.startsAt,
+      label: (meeting) => meeting.title,
+    },
     onRowOpen: (row) => navigate(`/meetings/${row.id}`),
     rowOpenIndicator: "route",
     emptyState: {

@@ -79,6 +79,11 @@ export type RecordIndexDefinition<T extends { id: string }> = Omit<
   source: Accessor<DataGridSource<T>>;
   reorder?: DataGridReorderConfig<T>;
   onRowOpen?: (row: T) => void;
+  // Lets the list show as a month or week calendar on the row's start time.
+  calendar?: {
+    start: (row: T) => number;
+    label: (row: T) => string;
+  };
   onRowIntent?: (rowId: string) => void;
   rowOpenIndicator?: DataGridRowOpenIndicator;
   loadMore?: Accessor<DataGridLoadMore>;

@@ -1,0 +1,117 @@
+.layoutToggle {
+  display: flex;
+  gap: var(--spacing-1, 4px);
+  padding: var(--spacing-2, 8px) var(--spacing-4, 16px) 0;
+}
+
+.layoutToggle button,
+.bar button {
+  padding: var(--spacing-1, 4px) var(--spacing-2, 8px);
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--foreground, #111827);
+  cursor: pointer;
+}
+
+.layoutToggle button[aria-pressed="true"],
+.bar button[aria-pressed="true"] {
+  background: var(--muted, #f3f4f6);
+}
+
+.calendar {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spacing-2, 8px);
+  min-height: 0;
+  padding: var(--spacing-2, 8px) var(--spacing-4, 16px);
+  overflow: auto;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1, 4px);
+}
+
+.heading {
+  margin-right: var(--spacing-2, 8px);
+  text-transform: capitalize;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.weekdays,
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.weekdays {
+  color: var(--muted-foreground);
+  font-size: var(--font-size-sm, 13px);
+  text-transform: capitalize;
+}
+
+.grid {
+  flex: 1;
+  border-top: 1px solid var(--border, #e5e7eb);
+  border-left: 1px solid var(--border, #e5e7eb);
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 96px;
+  padding: var(--spacing-1, 4px);
+  border-right: 1px solid var(--border, #e5e7eb);
+  border-bottom: 1px solid var(--border, #e5e7eb);
+}
+
+.grid[data-layout="week"] .day {
+  min-height: 320px;
+}
+
+.day[data-outside="true"] {
+  background: var(--muted, #f9fafb);
+  color: var(--muted-foreground);
+}
+
+.dayNumber {
+  align-self: flex-end;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: var(--font-size-sm, 13px);
+}
+
+.day[data-today="true"] .dayNumber {
+  background: var(--primary, #1961ed);
+  color: #fff;
+}
+
+.card {
+  overflow: hidden;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--muted, #eef2ff);
+  color: var(--foreground, #111827);
+  font-size: var(--font-size-sm, 13px);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cardTime {
+  color: var(--muted-foreground);
+}
+
+.more {
+  color: var(--muted-foreground);
+  font-size: var(--font-size-sm, 13px);
+}
