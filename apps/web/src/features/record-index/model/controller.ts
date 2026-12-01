@@ -1,11 +1,5 @@
 import { useAction } from "@solidjs/router";
-import {
-  createMemo,
-  createSignal,
-  latest,
-  type Accessor,
-  type Setter,
-} from "solid-js";
+import { createMemo, createSignal, type Accessor, type Setter } from "solid-js";
 
 import { useSnackBar } from "~/components/feedback/snack-bar-manager/use-snack-bar";
 import type { SavedView } from "~/contracts/views/views";
@@ -121,31 +115,53 @@ function createSavedView<T extends { id: string }>(
   definition: RecordIndexDefinition<T>,
 ): SavedViewHandle {
   const view = definition.savedView;
+  const remembered =
+    remembersViews && view ? lastSeenViews.get(view.object) : undefined;
+  // With a remembered view the render path never reads the async query: a
+  // pending read would suspend the table. The refresh runs beside it.
+  const [seen, setSeen] = createSignal<SavedView | undefined>(remembered);
+  async function refresh() {
+    if (!view) return;
+    try {
+      const current = await viewQuery(view.object);
+      if (!current) return;
+      lastSeenViews.set(view.object, current);
+      setSeen(current);
+    } catch (caught) {
+      console.error("Failed to read view", caught);
+    }
+  }
+  if (remembered) void refresh();
+
   const fresh = createMemo<SavedView | null>(() =>
-    view ? viewQuery(view.object) : null,
+    view && !remembered ? viewQuery(view.object) : null,
   );
   const saved = createMemo<SavedView | null>(() => {
     if (!view) return null;
-    const current = latest(fresh);
-    if (current) {
-      if (remembersViews) lastSeenViews.set(view.object, current);
-      return current;
-    }
-    return (remembersViews ? lastSeenViews.get(view.object) : null) ?? fresh();
+    if (remembered) return seen() ?? null;
+    const current = fresh();
+    if (current && remembersViews) lastSeenViews.set(view.object, current);
+    return current;
   });
   const save = useAction(saveViewMutation);
   const { enqueueErrorSnackBar } = useSnackBar();
 
   // A member who may not manage views keeps the change on this page only.
   function persist(edit: (stored: SavedView) => SavedView) {
+    void saveEdited(edit);
+  }
+
+  async function saveEdited(edit: (stored: SavedView) => SavedView) {
     const stored = saved();
     if (!view?.canSave || !stored) return;
-    save({ object: view.object, view: edit(stored) }).catch(
-      (caught: unknown) => {
-        console.error("Failed to save view", caught);
-        enqueueErrorSnackBar("No se pudo guardar la vista");
-      },
-    );
+    try {
+      await save({ object: view.object, view: edit(stored) });
+    } catch (caught) {
+      console.error("Failed to save view", caught);
+      enqueueErrorSnackBar("No se pudo guardar la vista");
+      return;
+    }
+    if (remembered) await refresh();
   }
 
   return { saved, persist };
