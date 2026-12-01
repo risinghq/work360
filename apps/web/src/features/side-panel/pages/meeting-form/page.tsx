@@ -58,6 +58,7 @@ export function MeetingFormPage() {
             organizationId={pageState().organizationId}
             caseId={pageState().caseId}
             subject={pageState().subject}
+            startsAt={pageState().startsAt}
           />
         }
       >
@@ -80,6 +81,7 @@ function EditMeeting(props: { meetingId: string }) {
           organizationId={loaded().organizationId}
           caseId={loaded().caseId}
           subject={null}
+          startsAt={null}
         />
       )}
     </Show>
@@ -96,6 +98,7 @@ function MeetingForm(props: {
   organizationId: string | null;
   caseId: string | null;
   subject: string | null;
+  startsAt: number | null;
 }) {
   const create = useAction(createMeetingMutation);
   const update = useAction(updateMeetingMutation);
@@ -117,7 +120,7 @@ function MeetingForm(props: {
         provider === props.meeting?.videoProvider,
     );
 
-  const start = props.meeting?.startsAt ?? defaultStart();
+  const start = props.meeting?.startsAt ?? props.startsAt ?? defaultStart();
   const [title, setTitle] = createSignal(
     props.meeting?.title ?? props.subject ?? "",
   );

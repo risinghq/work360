@@ -1,6 +1,7 @@
 import {
   VIEW_FIELD_WIDTH,
   VIEW_FILTER_OPERANDS,
+  VIEW_LAYOUTS,
   VIEW_SORT_DIRECTIONS,
 } from "~/contracts/views/views";
 import { requireViewObject } from "~/rpc/views/input";
@@ -22,6 +23,8 @@ export async function saveView(input: unknown): Promise<null> {
         parseObject(input, validationFail, (r) => ({
           object: r.str("object", { max: 60 }),
           view: r.obj("view", (view) => ({
+            layout: view.enum("layout", VIEW_LAYOUTS),
+            groupBy: view.optStr("groupBy") ?? null,
             fields: view.list(
               "fields",
               (field) => ({

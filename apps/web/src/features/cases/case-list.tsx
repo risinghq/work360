@@ -174,7 +174,7 @@ function CaseIndex(props: { views: CaseView[]; defaultView: CaseView }) {
     source: cases.source,
     kanban: {
       groupBy: type().stages.map((stage) => ({
-        key: stage.key,
+        key: caseStageField(stage).key,
         label: stage.name,
         of: (row) => row.statuses[stage.key] ?? "Sin estado",
       })),

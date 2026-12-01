@@ -73,15 +73,25 @@ export function defaultView(
   const name = viewObjectName(object);
   switch (name) {
     case "company":
-      return { fields: seedFields(COMPANY_FIELDS), sort: null, filter: null };
+      return {
+        layout: "table",
+        groupBy: null,
+        fields: seedFields(COMPANY_FIELDS),
+        sort: null,
+        filter: null,
+      };
     case "lead":
       return {
+        layout: "table",
+        groupBy: null,
         fields: seedFields(LEAD_FIELDS),
         sort: { fieldKey: "createdAt", direction: "desc" },
         filter: null,
       };
     case "case":
       return {
+        layout: "table",
+        groupBy: null,
         fields: seedFields(caseFields(caseStages)),
         sort: null,
         filter: null,

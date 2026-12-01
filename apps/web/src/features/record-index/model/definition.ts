@@ -89,6 +89,8 @@ export type RecordIndexDefinition<T extends { id: string }> = Omit<
       allowed: (row: T) => boolean;
       to: (row: T, start: number) => void;
     };
+    // A day's "+" button makes a new row starting at that day, nine o'clock.
+    create?: (start: number) => void;
   };
   // Lets the list show as a board of columns, one per value of a field. Cards
   // open the row; moving a card is left out where a change needs a form.

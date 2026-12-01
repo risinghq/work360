@@ -86,6 +86,10 @@ export type RecordIndexUiController = {
   // it is picked in Options > Disposición.
   layout?: {
     available: ReadonlyArray<RecordIndexLayout>;
+    groupBy: {
+      value: Accessor<string | undefined>;
+      set: (key: string) => void;
+    };
     value: Accessor<RecordIndexLayout>;
     set: (layout: RecordIndexLayout) => void;
   };
@@ -305,7 +309,18 @@ export function createRecordIndexController<T extends { id: string }>(
       : String(visibleCount);
   });
 
-  const [layout, setLayout] = createSignal<RecordIndexLayout>("table");
+  const available: RecordIndexLayout[] = [
+    "table",
+    ...(definition.calendar ? (["calendar"] as const) : []),
+    ...(definition.kanban ? (["kanban"] as const) : []),
+  ];
+  const [layoutDraft, setLayoutDraft] = createSignal<RecordIndexLayout>();
+  const [groupDraft, setGroupDraft] = createSignal<string>();
+  const layout = createMemo<RecordIndexLayout>(() => {
+    const chosen = layoutDraft() ?? savedView.saved()?.layout ?? "table";
+    return available.includes(chosen) ? chosen : "table";
+  });
+  const groupBy = () => groupDraft() ?? savedView.saved()?.groupBy ?? undefined;
 
   const controller = {
     definition,
@@ -365,13 +380,19 @@ export function createRecordIndexController<T extends { id: string }>(
     layout:
       definition.calendar || definition.kanban
         ? {
-            available: [
-              "table",
-              ...(definition.calendar ? (["calendar"] as const) : []),
-              ...(definition.kanban ? (["kanban"] as const) : []),
-            ],
+            available,
             value: layout,
-            set: setLayout,
+            set: (next: RecordIndexLayout) => {
+              setLayoutDraft(next);
+              savedView.persist((stored) => ({ ...stored, layout: next }));
+            },
+            groupBy: {
+              value: groupBy,
+              set: (key: string) => {
+                setGroupDraft(key);
+                savedView.persist((stored) => ({ ...stored, groupBy: key }));
+              },
+            },
           }
         : undefined,
   } satisfies RecordIndexController<T>;

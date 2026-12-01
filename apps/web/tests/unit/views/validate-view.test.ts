@@ -9,6 +9,8 @@ function field(fieldKey: string, position: number, visible = true) {
 
 function view(overrides: Partial<SavedView> = {}): SavedView {
   return {
+    layout: "table",
+    groupBy: null,
     fields: [field("legalName", 0), field("stage", 1), field("ruc", 2)],
     sort: null,
     filter: null,
@@ -120,5 +122,22 @@ describe("normalizeView", () => {
         ),
       ),
     ).toBe("invalid_view_filter");
+  });
+
+  it("keeps a board's group-by only when it names a known field", () => {
+    const stages = [{ key: "pricing", name: "Precios" }];
+    const grouped = normalizeView(
+      caseViewObject("00000000-0000-4000-8000-000000000000"),
+      view({
+        layout: "kanban",
+        groupBy: "stage.pricing",
+        fields: [field("legalName", 0)],
+      }),
+      stages,
+    );
+    expect(grouped.ok && grouped.value.groupBy).toBe("stage.pricing");
+    expect(
+      errorCode(normalizeView("lead", view({ groupBy: "stage.pricing" }), [])),
+    ).toBe("unknown_view_group_by");
   });
 });

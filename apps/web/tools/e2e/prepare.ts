@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 import { TeamId, UserId } from "~/domain/ids";
 import { hashPassword } from "~/server/auth/password/password";
 import { hashSessionToken } from "~/server/auth/session/tokens";
+import { createCasesRepo } from "~/server/cases/infrastructure/cases-repo";
 import { insertBatches } from "~/server/platform/database/batches";
 import {
   createInstallation,
@@ -137,6 +138,30 @@ async function buildTemplate(): Promise<void> {
 
   await createInstallation(stores, anchorDate);
   await seedRoster(stores, anchorDate);
+  await seedCaseTypes(stores, anchorDate);
+}
+
+// A workspace with no case type has no /cases page, so the board and its saved
+// layout need one.
+async function seedCaseTypes(stores: SeedStores, now: Date): Promise<void> {
+  await createCasesRepo(stores.workspace).insertCaseType(
+    {
+      key: "e2e-requests",
+      name: "Solicitudes",
+      stages: [
+        {
+          key: "intake",
+          name: "Recepción",
+          ownerRole: "executive",
+          statuses: ["OPEN", "DONE"],
+          initialStatus: "OPEN",
+          gate: null,
+        },
+      ],
+      fields: [],
+    },
+    now,
+  );
 }
 
 buildIfStale();

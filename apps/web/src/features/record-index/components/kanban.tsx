@@ -1,4 +1,4 @@
-import { createMemo, createSignal, For } from "solid-js";
+import { createMemo, For } from "solid-js";
 
 import styles from "./kanban.module.css";
 
@@ -17,10 +17,11 @@ export function RecordIndexKanban<T extends { id: string }>(props: {
   rows: ReadonlyArray<T>;
   config: KanbanConfig<T>;
   onOpen: (row: T) => void;
+  groupKey: string | undefined;
+  onGroup: (key: string) => void;
 }) {
-  const [groupKey, setGroupKey] = createSignal(props.config.groupBy[0]?.key);
   const group = () =>
-    props.config.groupBy.find((item) => item.key === groupKey()) ??
+    props.config.groupBy.find((item) => item.key === props.groupKey) ??
     props.config.groupBy[0];
 
   const columns = createMemo(() => {
@@ -40,7 +41,7 @@ export function RecordIndexKanban<T extends { id: string }>(props: {
         Agrupar por
         <select
           value={group()?.key}
-          onChange={(event) => setGroupKey(event.currentTarget.value)}
+          onChange={(event) => props.onGroup(event.currentTarget.value)}
         >
           <For each={props.config.groupBy}>
             {(item) => <option value={item.key}>{item.label}</option>}

@@ -24,3 +24,9 @@ export const WORKSPACE_SAVED_VIEWS: readonly string[] = [
     view_filter json
   )`,
 ];
+
+// The view's layout and, for a board, the field it groups by.
+export const WORKSPACE_SAVED_VIEW_LAYOUT: readonly string[] = [
+  `alter table saved_views add column view_layout text not null default 'table'`,
+  `alter table saved_views add column view_group_by text`,
+];

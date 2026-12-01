@@ -125,6 +125,8 @@ export type MeetingFormSidePanelPageState = {
   organizationId: string | null;
   caseId: string | null;
   subject: string | null;
+  // The start a new meeting opens with, when it is made from a calendar day.
+  startsAt: number | null;
 };
 
 export type SidePanelPageState =
@@ -358,6 +360,7 @@ export function createMeetingFormSidePanelPage(input: {
   organizationId?: string;
   caseId?: string;
   subject?: string;
+  startsAt?: number;
 }): SidePanelPageDefinition {
   return {
     entry: {
@@ -374,6 +377,7 @@ export function createMeetingFormSidePanelPage(input: {
       organizationId: input.organizationId ?? null,
       caseId: input.caseId ?? null,
       subject: input.subject ?? null,
+      startsAt: input.startsAt ?? null,
     },
   };
 }

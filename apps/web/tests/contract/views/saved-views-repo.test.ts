@@ -27,6 +27,8 @@ describe("saved views repository", () => {
   it("stores one view per object and replaces it whole", async () => {
     const repo = createSavedViewsRepo(ctx.db);
     const first: SavedView = {
+      layout: "kanban",
+      groupBy: "stage",
       fields: [
         { fieldKey: "legalName", position: 0, width: 180, visible: true },
         { fieldKey: "stage", position: 1, width: 150, visible: false },
@@ -35,6 +37,8 @@ describe("saved views repository", () => {
       filter: { fieldKey: "stage", operand: "is", value: "won" },
     };
     const second: SavedView = {
+      layout: "table",
+      groupBy: null,
       fields: [
         { fieldKey: "legalName", position: 0, width: 260, visible: true },
       ],

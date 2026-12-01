@@ -58,6 +58,8 @@ export function RecordIndexScreen<T extends { id: string }>(props: {
               rows={controller.source().rows}
               config={config()}
               onOpen={(row) => controller.definition.onRowOpen?.(row)}
+              groupKey={controller.layout?.groupBy.value()}
+              onGroup={(key) => controller.layout?.groupBy.set(key)}
             />
           )}
         </Show>

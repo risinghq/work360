@@ -95,6 +95,9 @@ export function MeetingList() {
     calendar: {
       start: (meeting) => meeting.startsAt,
       label: (meeting) => meeting.title,
+      create: canSchedule()
+        ? (startsAt) => openPanel(createMeetingFormSidePanelPage({ startsAt }))
+        : undefined,
       move: {
         allowed: (meeting) =>
           meeting.status === "scheduled" &&

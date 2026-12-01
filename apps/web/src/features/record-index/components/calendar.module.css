@@ -68,6 +68,35 @@
   min-height: 320px;
 }
 
+.grid[data-layout="day"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.grid[data-layout="day"] .day {
+  min-height: 480px;
+}
+
+.dayHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.addDay {
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  opacity: 0;
+}
+
+.day:hover .addDay,
+.addDay:focus-visible {
+  opacity: 1;
+}
+
 .day[data-outside="true"] {
   background: var(--muted, #f9fafb);
   color: var(--muted-foreground);

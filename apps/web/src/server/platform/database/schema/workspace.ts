@@ -23,7 +23,11 @@ import {
   WORKSPACE_ORGANIZATIONS_LIST,
   WORKSPACE_RECORDS,
 } from "./workspace-records";
-import { WORKSPACE_SAVED_VIEWS, WORKSPACE_VIEWS } from "./workspace-views";
+import {
+  WORKSPACE_SAVED_VIEW_LAYOUT,
+  WORKSPACE_SAVED_VIEWS,
+  WORKSPACE_VIEWS,
+} from "./workspace-views";
 
 // Until the first deploy, the schema grows inside the first migration. After
 // it, a change is a new entry that runs on every existing workspace.
@@ -48,4 +52,5 @@ export const WORKSPACE_MIGRATIONS: readonly (readonly string[])[] = [
   [...WORKSPACE_INTEGRATIONS, ...WORKSPACE_MEETING_VIDEO],
   WORKSPACE_MEMBER_CONNECTIONS,
   WORKSPACE_MEETING_VIDEO_HOSTS,
+  WORKSPACE_SAVED_VIEW_LAYOUT,
 ];

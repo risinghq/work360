@@ -68,7 +68,12 @@ export function normalizeView(
         ? 1
         : a.position - b.position,
   );
+  if (view.groupBy !== null && !known.has(view.groupBy))
+    return rejected("unknown_view_group_by", view.groupBy);
+
   return Ok({
+    layout: view.layout,
+    groupBy: view.groupBy,
     fields: ordered.map((field, position) => ({
       fieldKey: field.fieldKey,
       position,
