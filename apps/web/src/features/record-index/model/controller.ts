@@ -1,5 +1,11 @@
 import { useAction } from "@solidjs/router";
-import { createMemo, createSignal, type Accessor, type Setter } from "solid-js";
+import {
+  createMemo,
+  createSignal,
+  latest,
+  type Accessor,
+  type Setter,
+} from "solid-js";
 
 import { useSnackBar } from "~/components/feedback/snack-bar-manager/use-snack-bar";
 import type { SavedView } from "~/contracts/views/views";
@@ -103,13 +109,30 @@ type SavedViewHandle = {
   persist: (edit: (stored: SavedView) => SavedView) => void;
 };
 
+// The router drops a read nobody holds after a few seconds, so a revisit would
+// wait on the server again. The last view seen paints the table at once while
+// the fresh read arrives. Only the browser keeps it: a Worker isolate serves
+// many workspaces, so a server-side map would leak one workspace's view to
+// another.
+const lastSeenViews = new Map<string, SavedView>();
+const remembersViews = typeof window !== "undefined";
+
 function createSavedView<T extends { id: string }>(
   definition: RecordIndexDefinition<T>,
 ): SavedViewHandle {
   const view = definition.savedView;
-  const saved = createMemo<SavedView | null>(() =>
+  const fresh = createMemo<SavedView | null>(() =>
     view ? viewQuery(view.object) : null,
   );
+  const saved = createMemo<SavedView | null>(() => {
+    if (!view) return null;
+    const current = latest(fresh);
+    if (current) {
+      if (remembersViews) lastSeenViews.set(view.object, current);
+      return current;
+    }
+    return (remembersViews ? lastSeenViews.get(view.object) : null) ?? fresh();
+  });
   const save = useAction(saveViewMutation);
   const { enqueueErrorSnackBar } = useSnackBar();
 
