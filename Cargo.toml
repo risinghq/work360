@@ -17,7 +17,7 @@ serde              = { version = "=1.0.229", features = ["derive"] }
 serde_json         = "=1.0.154"
 rusqlite           = { version = "=0.42.0", features = ["bundled"] }
 r2d2               = "=0.8.10"
-r2d2_sqlite        = "=0.37.1"
+r2d2_sqlite        = "=0.37.2"
 hmac               = "=0.13.0"
 sha2               = "=0.11.1"
 hex                = "=0.4.3"
@@ -32,7 +32,7 @@ tempfile           = "=3.27.0"
 axum-test          = "=21.1.0"
 csv                = "=1.4.0"
 encoding_rs        = "=0.8.44"
-toml               = "=1.2.1"
+toml               = "=1.2.2"
 
 [profile.release]
 opt-level = 3
