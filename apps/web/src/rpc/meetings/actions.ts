@@ -96,6 +96,29 @@ export async function updateMeeting(input: unknown) {
   });
 }
 
+export async function rescheduleMeeting(input: unknown) {
+  "use server";
+
+  return executeSessionServerFunctionResult({
+    name: "meetings.reschedule",
+    access: { kind: "permission", permission: "meeting:schedule" },
+    parse: () =>
+      parseObject(input, validationFail, (r) => ({
+        meetingId: r.id("meetingId", MeetingId),
+        startsAt: new Date(r.num("startsAt")),
+      })),
+    telemetry: ({ meetingId }) => ({ meetingId }),
+    execute: async (ctx, { meetingId, startsAt }) => {
+      const moved = await getApplication().meetings.reschedule(
+        ctx.actor.userId,
+        meetingId,
+        startsAt,
+      );
+      return moved.ok ? Ok({ meetingId }) : moved;
+    },
+  });
+}
+
 export async function cancelMeeting(input: unknown) {
   "use server";
 

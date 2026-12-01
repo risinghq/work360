@@ -1,6 +1,8 @@
 import { createMemo, createSignal, For, Show } from "solid-js";
 
 import { useSnackBar } from "~/components/feedback/snack-bar-manager/use-snack-bar";
+import CalendarDays from "~/components/icons/calendar-days";
+import Check from "~/components/icons/check";
 import ChevronRight from "~/components/icons/chevron-right";
 import GripVertical from "~/components/icons/grip-vertical";
 import Link from "~/components/icons/link";
@@ -13,7 +15,12 @@ import { DropdownMenuHeader } from "./menu-primitives";
 import sharedStyles from "../../styles/menu.module.css";
 import styles from "./view-bar.module.css";
 
-type OptionsContentId = "menu" | "fields";
+type OptionsContentId = "menu" | "fields" | "layout";
+
+const LAYOUTS = [
+  { id: "table", label: "Tabla", icon: List },
+  { id: "calendar", label: "Calendario", icon: CalendarDays },
+] as const;
 
 export function OptionsDropdown(props: { onClose: () => void }) {
   const recordIndex = useRecordIndex();
@@ -58,71 +65,113 @@ export function OptionsDropdown(props: { onClose: () => void }) {
     <Show
       when={contentId() === "menu"}
       fallback={
-        <>
-          <DropdownMenuHeader
-            title="Columnas"
-            onClose={props.onClose}
-            onBack={() => setContentId("menu")}
-          />
-          <div class={sharedStyles.menuScrollable}>
-            <div class={sharedStyles.menuGroupLabel}>Columnas de la tabla</div>
-            <div class={sharedStyles.menuListbox}>
-              <For each={recordIndex.columns.layout()}>
-                {(field, index) => {
-                  const column = () => columnsByKey().get(field.key);
-                  const pinned = () => column()?.sticky === true;
-
-                  return (
-                    <div
-                      class={styles.fieldRow}
-                      draggable={pinned() ? "false" : "true"}
-                      data-drop-target={
-                        dropIndex() === index() && dragKey() !== field.key
-                          ? "true"
-                          : undefined
-                      }
-                      onDragStart={(event) => {
-                        event.dataTransfer?.setData("text/plain", field.key);
-                        setDragKey(field.key);
-                      }}
-                      onDragOver={(event) => {
-                        if (!dragKey() || pinned()) return;
-                        event.preventDefault();
-                        setDropIndex(index());
-                      }}
-                      onDragEnd={endDrag}
-                      onDrop={(event) => {
-                        event.preventDefault();
-                        const key = dragKey();
-                        if (key && !pinned()) {
-                          recordIndex.columns.move(key, index());
+        <Show
+          when={contentId() === "fields"}
+          fallback={
+            <>
+              <DropdownMenuHeader
+                title="Disposición"
+                onClose={props.onClose}
+                onBack={() => setContentId("menu")}
+              />
+              <div class={sharedStyles.menuScrollable}>
+                <div class={sharedStyles.menuListbox} role="listbox">
+                  <For each={LAYOUTS}>
+                    {(option) => (
+                      <button
+                        type="button"
+                        role="option"
+                        aria-selected={
+                          recordIndex.layout?.value() === option.id
+                            ? "true"
+                            : "false"
                         }
-                        endDrag();
-                      }}
-                    >
-                      <span class={styles.dragHandle} aria-hidden="true">
-                        <Show when={!pinned()}>
-                          <GripVertical size={14} />
-                        </Show>
-                      </span>
-                      <Checkbox
                         class={sharedStyles.menuItem}
-                        checked={field.visible}
-                        disabled={
-                          pinned() ||
-                          (field.visible && visibleFieldsCount() === 1)
+                        onClick={() => recordIndex.layout?.set(option.id)}
+                      >
+                        <span class={sharedStyles.menuItemIcon}>
+                          <option.icon size={16} />
+                        </span>
+                        <span class={styles.columnLabel}>{option.label}</span>
+                        <Show when={recordIndex.layout?.value() === option.id}>
+                          <Check size={14} />
+                        </Show>
+                      </button>
+                    )}
+                  </For>
+                </div>
+              </div>
+            </>
+          }
+        >
+          <>
+            <DropdownMenuHeader
+              title="Columnas"
+              onClose={props.onClose}
+              onBack={() => setContentId("menu")}
+            />
+            <div class={sharedStyles.menuScrollable}>
+              <div class={sharedStyles.menuGroupLabel}>
+                Columnas de la tabla
+              </div>
+              <div class={sharedStyles.menuListbox}>
+                <For each={recordIndex.columns.layout()}>
+                  {(field, index) => {
+                    const column = () => columnsByKey().get(field.key);
+                    const pinned = () => column()?.sticky === true;
+
+                    return (
+                      <div
+                        class={styles.fieldRow}
+                        draggable={pinned() ? "false" : "true"}
+                        data-drop-target={
+                          dropIndex() === index() && dragKey() !== field.key
+                            ? "true"
+                            : undefined
                         }
-                        hoverable={false}
-                        label={column()?.label ?? field.key}
-                        onChange={() => recordIndex.columns.toggle(field.key)}
-                      />
-                    </div>
-                  );
-                }}
-              </For>
+                        onDragStart={(event) => {
+                          event.dataTransfer?.setData("text/plain", field.key);
+                          setDragKey(field.key);
+                        }}
+                        onDragOver={(event) => {
+                          if (!dragKey() || pinned()) return;
+                          event.preventDefault();
+                          setDropIndex(index());
+                        }}
+                        onDragEnd={endDrag}
+                        onDrop={(event) => {
+                          event.preventDefault();
+                          const key = dragKey();
+                          if (key && !pinned()) {
+                            recordIndex.columns.move(key, index());
+                          }
+                          endDrag();
+                        }}
+                      >
+                        <span class={styles.dragHandle} aria-hidden="true">
+                          <Show when={!pinned()}>
+                            <GripVertical size={14} />
+                          </Show>
+                        </span>
+                        <Checkbox
+                          class={sharedStyles.menuItem}
+                          checked={field.visible}
+                          disabled={
+                            pinned() ||
+                            (field.visible && visibleFieldsCount() === 1)
+                          }
+                          hoverable={false}
+                          label={column()?.label ?? field.key}
+                          onChange={() => recordIndex.columns.toggle(field.key)}
+                        />
+                      </div>
+                    );
+                  }}
+                </For>
+              </div>
             </div>
-          </div>
-        </>
+          </>
+        </Show>
       }
     >
       <DropdownMenuHeader title="Opciones" onClose={props.onClose} />
@@ -140,6 +189,24 @@ export function OptionsDropdown(props: { onClose: () => void }) {
             <span class={styles.visibleCount}>{visibleFieldsCount()}</span>
             <ChevronRight size={14} />
           </button>
+          <Show when={recordIndex.layout}>
+            <button
+              type="button"
+              class={sharedStyles.menuItem}
+              onClick={() => setContentId("layout")}
+            >
+              <span class={sharedStyles.menuItemIcon}>
+                <CalendarDays size={16} />
+              </span>
+              <span class={styles.columnLabel}>Disposición</span>
+              <span class={styles.visibleCount}>
+                {recordIndex.layout?.value() === "calendar"
+                  ? "Calendario"
+                  : "Tabla"}
+              </span>
+              <ChevronRight size={14} />
+            </button>
+          </Show>
           <button
             type="button"
             class={sharedStyles.menuItem}

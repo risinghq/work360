@@ -1,6 +1,7 @@
-import { useNavigate } from "@solidjs/router";
+import { useAction, useNavigate } from "@solidjs/router";
 import { Errored } from "solid-js";
 
+import { useSnackBar } from "~/components/feedback/snack-bar-manager/use-snack-bar";
 import CalendarDays from "~/components/icons/calendar-days";
 import { useAuthenticatedSession } from "~/components/providers/authenticated-session-provider";
 import {
@@ -19,6 +20,7 @@ import { useSidePanel } from "~/features/side-panel/state/use-side-panel";
 import { createMeetingFormSidePanelPage } from "~/features/side-panel/types/side-panel-page";
 import { meetingsQuery } from "~/rpc/meetings/queries";
 
+import { rescheduleMeetingMutation } from "./data/mutations";
 import { MeetingStatusTag } from "./meeting-status";
 
 import styles from "./meetings.module.css";
@@ -70,6 +72,17 @@ export function MeetingList() {
     (rows) => ({ rows }),
   );
   const canSchedule = () => hasPermission(currentUser(), "meeting:schedule");
+  const move = useAction(rescheduleMeetingMutation);
+  const { enqueueErrorSnackBar } = useSnackBar();
+
+  async function reschedule(meetingId: string, startsAt: number) {
+    try {
+      await move({ meetingId, startsAt });
+    } catch (caught) {
+      console.error("Failed to reschedule meeting", caught);
+      enqueueErrorSnackBar("No se pudo mover la reunión");
+    }
+  }
 
   const definition: RecordIndexDefinition<MeetingSummaryView> = {
     id: "meetings",
@@ -82,6 +95,13 @@ export function MeetingList() {
     calendar: {
       start: (meeting) => meeting.startsAt,
       label: (meeting) => meeting.title,
+      move: {
+        allowed: (meeting) =>
+          meeting.status === "scheduled" &&
+          meeting.organizerUserId === currentUser().id &&
+          canSchedule(),
+        to: (meeting, startsAt) => void reschedule(meeting.id, startsAt),
+      },
     },
     onRowOpen: (row) => navigate(`/meetings/${row.id}`),
     rowOpenIndicator: "route",

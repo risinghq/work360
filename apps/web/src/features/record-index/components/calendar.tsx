@@ -11,6 +11,10 @@ const CARD_LIMIT = 3;
 type CalendarConfig<T> = {
   start: (row: T) => number;
   label: (row: T) => string;
+  move?: {
+    allowed: (row: T) => boolean;
+    to: (row: T, start: number) => void;
+  };
 };
 
 type Layout = "month" | "week";
@@ -36,6 +40,7 @@ export function RecordIndexCalendar<T extends { id: string }>(props: {
 }) {
   const today = dayKey(Date.now());
   const [layout, setLayout] = createSignal<Layout>("month");
+  const [dragged, setDragged] = createSignal<T>();
   const [anchor, setAnchor] = createSignal(today);
 
   const byDay = createMemo(() => {
@@ -127,6 +132,18 @@ export function RecordIndexCalendar<T extends { id: string }>(props: {
                 class={styles.day}
                 data-today={day === today}
                 data-outside={layout() === "month" && !inMonth(day)}
+                onDragOver={(event) => {
+                  if (dragged()) event.preventDefault();
+                }}
+                onDrop={(event) => {
+                  event.preventDefault();
+                  const row = dragged();
+                  setDragged(undefined);
+                  if (!row) return;
+                  const start = props.config.start(row);
+                  if (dayKey(start) === day) return;
+                  props.config.move?.to(row, start + (day - dayKey(start)));
+                }}
               >
                 <span class={styles.dayNumber}>
                   {new Date(day).getUTCDate()}
@@ -136,6 +153,11 @@ export function RecordIndexCalendar<T extends { id: string }>(props: {
                     <button
                       type="button"
                       class={styles.card}
+                      draggable={
+                        props.config.move?.allowed(row) ? "true" : "false"
+                      }
+                      onDragStart={() => setDragged(() => row)}
+                      onDragEnd={() => setDragged(undefined)}
                       onClick={() => props.onOpen(row)}
                     >
                       <span class={styles.cardTime}>

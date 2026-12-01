@@ -1,5 +1,5 @@
 import { Title } from "@solidjs/meta";
-import { createSignal, Show } from "solid-js";
+import { Show } from "solid-js";
 
 import { RecordIndexProvider } from "../context/record-index-context";
 import { createRecordIndexController } from "../model/controller";
@@ -9,13 +9,10 @@ import { RecordIndexHeader } from "./header";
 import { RecordIndexPageHeader } from "./record-index-page-header";
 import { RecordIndexTableContainer } from "./table-container";
 
-import styles from "./calendar.module.css";
-
 export function RecordIndexScreen<T extends { id: string }>(props: {
   definition: RecordIndexDefinition<T>;
 }) {
   const controller = createRecordIndexController(props.definition);
-  const [layout, setLayout] = createSignal<"table" | "calendar">("table");
 
   const pageTitle = () =>
     controller.definition.views
@@ -32,26 +29,11 @@ export function RecordIndexScreen<T extends { id: string }>(props: {
           createAction={controller.definition.createAction}
         />
         <RecordIndexHeader />
-        <Show when={controller.definition.calendar}>
-          <div class={styles.layoutToggle} role="group" aria-label="Vista">
-            <button
-              type="button"
-              aria-pressed={layout() === "table" ? "true" : "false"}
-              onClick={() => setLayout("table")}
-            >
-              Tabla
-            </button>
-            <button
-              type="button"
-              aria-pressed={layout() === "calendar" ? "true" : "false"}
-              onClick={() => setLayout("calendar")}
-            >
-              Calendario
-            </button>
-          </div>
-        </Show>
         <Show
-          when={layout() === "calendar" && controller.definition.calendar}
+          when={
+            controller.layout?.value() === "calendar" &&
+            controller.definition.calendar
+          }
           fallback={<RecordIndexTableContainer controller={controller} />}
         >
           {(config) => (

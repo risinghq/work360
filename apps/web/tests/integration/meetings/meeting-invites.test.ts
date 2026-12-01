@@ -347,6 +347,30 @@ describe("meeting invites", () => {
     ]);
   });
 
+  it("reschedules to a new day, keeping the length, the room and the guests", async () => {
+    const zoom = fakeZoom();
+    const { meetings } = setup(zoom.video);
+    const created = await meetings.create(
+      ORGANIZER,
+      input({ videoProvider: "zoom" }),
+    );
+    if (!created.ok) throw new Error(JSON.stringify(created.error));
+    const meetingId = created.value.meetingId;
+
+    const newStart = new Date("2026-12-04T15:00:00.000Z");
+    const moved = await meetings.reschedule(ORGANIZER, meetingId, newStart);
+    expect(moved.ok).toBe(true);
+
+    const after = await detail(meetings, meetingId);
+    expect(after.startsAt).toEqual(newStart);
+    expect(after.endsAt).toEqual(new Date("2026-12-04T16:00:00.000Z"));
+    expect(after.guests).toHaveLength(3);
+    expect(zoom.calls).toEqual(["create:z1", "update:z1"]);
+
+    const refused = await meetings.reschedule(MEMBER, meetingId, START);
+    expect(refused.ok).toBe(false);
+  });
+
   it("records a guest's answer and ignores one to an older invite", async () => {
     const { meetings } = setup();
     const meetingId = await create(meetings);

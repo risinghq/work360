@@ -83,6 +83,11 @@ export type RecordIndexDefinition<T extends { id: string }> = Omit<
   calendar?: {
     start: (row: T) => number;
     label: (row: T) => string;
+    // Dropping a card on another day moves the row there, keeping its time.
+    move?: {
+      allowed: (row: T) => boolean;
+      to: (row: T, start: number) => void;
+    };
   };
   onRowIntent?: (rowId: string) => void;
   rowOpenIndicator?: DataGridRowOpenIndicator;

@@ -196,7 +196,7 @@ export function createMeetingsRuntime(deps: {
     return Ok(meeting);
   }
 
-  return {
+  const service = {
     list: (scope: MeetingScope) => repo.list(scope),
 
     async detail(
@@ -317,6 +317,35 @@ export function createMeetingsRuntime(deps: {
       return Ok(null);
     },
 
+    // Moves a meeting to a new start and keeps its length. It goes through
+    // `update`, so the hosted room and the guests' invites follow.
+    async reschedule(
+      actorUserId: UserId,
+      meetingId: MeetingId,
+      startsAt: Date,
+    ): Promise<Result<null, DomainError>> {
+      const found = await owned(meetingId, actorUserId);
+      if (!found.ok) return found;
+      const meeting = found.value;
+      const length = meeting.endsAt.getTime() - meeting.startsAt.getTime();
+      return service.update(actorUserId, meetingId, {
+        title: meeting.title,
+        description: meeting.description,
+        startsAt,
+        endsAt: new Date(startsAt.getTime() + length),
+        location: meeting.location,
+        videoProvider: meeting.videoProvider,
+        videoLink: meeting.videoLink,
+        organizationId: meeting.organizationId,
+        caseId: meeting.caseId,
+        guests: meeting.guests.map((guest) => ({
+          email: guest.email,
+          name: guest.name,
+          memberUserId: guest.memberUserId,
+        })),
+      });
+    },
+
     async cancel(
       actorUserId: UserId,
       meetingId: MeetingId,
@@ -370,6 +399,7 @@ export function createMeetingsRuntime(deps: {
       ];
     },
   };
+  return service;
 }
 
 export type MeetingsRuntime = ReturnType<typeof createMeetingsRuntime>;

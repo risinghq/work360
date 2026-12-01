@@ -8,6 +8,7 @@ import type {
 import {
   cancelMeeting,
   createMeeting,
+  rescheduleMeeting,
   updateMeeting,
 } from "~/rpc/meetings/actions";
 import { meetingQuery, meetingsQuery } from "~/rpc/meetings/queries";
@@ -38,6 +39,14 @@ export const updateMeetingMutation = action(
       revalidate: [meetingsQuery.key, meetingQuery.key],
     }),
   "updateMeeting",
+);
+
+export const rescheduleMeetingMutation = action(
+  async (input: { meetingId: string; startsAt: number }) =>
+    respond(await rescheduleMeeting(input), {
+      revalidate: [meetingsQuery.key, meetingQuery.key],
+    }),
+  "rescheduleMeeting",
 );
 
 export const cancelMeetingMutation = action(

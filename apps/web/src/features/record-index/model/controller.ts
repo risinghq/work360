@@ -82,7 +82,15 @@ export type RecordIndexUiController = {
   };
   details?: RecordIndexViewDetails;
   search?: RecordIndexSearchControl;
+  // Present when the object can show as a calendar. Like Twenty's view type,
+  // it is picked in Options > Disposición.
+  layout?: {
+    value: Accessor<RecordIndexLayout>;
+    set: (layout: RecordIndexLayout) => void;
+  };
 };
+
+export type RecordIndexLayout = "table" | "calendar";
 
 export type RecordIndexController<T extends { id: string }> = Omit<
   RecordIndexUiController,
@@ -296,6 +304,8 @@ export function createRecordIndexController<T extends { id: string }>(
       : String(visibleCount);
   });
 
+  const [layout, setLayout] = createSignal<RecordIndexLayout>("table");
+
   const controller = {
     definition,
     source,
@@ -351,6 +361,7 @@ export function createRecordIndexController<T extends { id: string }>(
       : undefined,
     details: createViewDetails(definition, savedView),
     search: definition.search,
+    layout: definition.calendar ? { value: layout, set: setLayout } : undefined,
   } satisfies RecordIndexController<T>;
 
   return controller;
