@@ -23,7 +23,7 @@
     "@crm/tsconfig": "workspace:*",
     "@playwright/test": "^1.65.1",
     "@solidjs/vite-plugin": "^3.0.1",
-    "@types/chrome": "^0.3.7",
+    "@types/chrome": "^0.3.8",
     "wxt": "^0.21.5"
   }
 }
