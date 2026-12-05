@@ -24,7 +24,7 @@ import {
 
 import type { AccountsFormState } from "../model/accounts-form-state";
 
-import styles from "./accounts-props.form.module.css";
+import styles from "./accounts-form.module.css";
 
 function FormFieldRow(props: {
   label: string;
