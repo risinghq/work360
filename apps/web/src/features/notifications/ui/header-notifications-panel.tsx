@@ -84,7 +84,8 @@ export function HeaderNotificationsPanel() {
     >
       <TopBarTooltip content="Notificaciones">
         <TopBarActionButton
-          ariaLabel="Notificaciones"
+          aria-label="Notificaciones"
+          aria-expanded={open() ? "true" : "false"}
           iconOnly
           onClick={() => setOpen((value) => !value)}
           class={styles.triggerRoot}

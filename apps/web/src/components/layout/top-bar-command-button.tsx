@@ -19,12 +19,12 @@ export function TopBarCommandButton(props: TopBarCommandButtonProps) {
   return (
     <TopBarTooltip content={ariaLabel()} align="end">
       <TopBarActionButton
-        ariaLabel={ariaLabel()}
+        aria-label={ariaLabel()}
+        aria-expanded={props.isOpen ? "true" : "false"}
         hotkeys={`${props.modKey} K`}
         onClick={props.onClick}
-        pressed={props.isOpen}
-        dataTestId="page-header-command-button"
-        dataClickOutsideId={props.dataClickOutsideId}
+        data-testid="page-header-command-button"
+        data-click-outside-id={props.dataClickOutsideId}
       >
         <svg
           class={clsx(styles.icon, props.isOpen ? styles.open : styles.closed)}
