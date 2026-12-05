@@ -1,5 +1,5 @@
+import { motion } from "@risinghq/solid-motion";
 import type { JSX } from "@solidjs/web";
-import { motion } from "@totallynotdavid/solid-motion";
 
 const ENTER_TRANSITION = {
   duration: 0.28,
