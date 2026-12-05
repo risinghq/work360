@@ -44,8 +44,7 @@
   box-shadow: var(--focus-ring-shadow);
 }
 
-.control:disabled,
-.control[aria-disabled="true"] {
+.control:disabled {
   color: var(--foreground-tertiary);
   cursor: not-allowed;
 }

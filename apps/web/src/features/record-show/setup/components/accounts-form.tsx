@@ -69,8 +69,6 @@ export function AccountsForm(props: {
   errorMessage: string | null;
   onSubmit: (event: SubmitEvent) => void;
 }) {
-  const { form } = props;
-
   return (
     <WidgetCard>
       <WidgetCardHeader>
@@ -81,13 +79,15 @@ export function AccountsForm(props: {
           <FieldTable>
             <BankPickerRow
               label="Banco SOLES"
-              value={form.bancoSoles()}
-              open={form.showBancoSolesPicker()}
+              value={props.form.bancoSoles()}
+              open={props.form.showBancoSolesPicker()}
               onToggle={() =>
-                form.setShowBancoSolesPicker(!form.showBancoSolesPicker())
+                props.form.setShowBancoSolesPicker(
+                  !props.form.showBancoSolesPicker(),
+                )
               }
-              onSelect={form.setBancoSoles}
-              onClose={() => form.setShowBancoSolesPicker(false)}
+              onSelect={props.form.setBancoSoles}
+              onClose={() => props.form.setShowBancoSolesPicker(false)}
             />
 
             <FormFieldRow label="Tipo cuenta SOLES" icon={Package}>
@@ -97,8 +97,8 @@ export function AccountsForm(props: {
                     <Radio
                       name="tipoCuentaSoles"
                       label={kind}
-                      checked={form.tipoCuentaSoles() === kind}
-                      onChange={() => form.setTipoCuentaSoles(kind)}
+                      checked={props.form.tipoCuentaSoles() === kind}
+                      onChange={() => props.form.setTipoCuentaSoles(kind)}
                     />
                   )}
                 </For>
@@ -108,19 +108,19 @@ export function AccountsForm(props: {
             <FormFieldRow label="Nro cuenta SOLES" icon={Package}>
               <TextInput
                 sizeVariant="sm"
-                value={form.nroCuentaSoles()}
-                onChange={form.setNroCuentaSoles}
+                value={props.form.nroCuentaSoles()}
+                onChange={props.form.setNroCuentaSoles}
                 required
               />
             </FormFieldRow>
 
-            <Show when={form.requiresCciSoles()}>
+            <Show when={props.form.requiresCciSoles()}>
               <FormFieldRow label="CCI SOLES" icon={Package}>
                 <TextInput
                   sizeVariant="sm"
-                  value={form.cciSoles()}
-                  onChange={form.setCciSoles}
-                  required={form.requiresCciSoles()}
+                  value={props.form.cciSoles()}
+                  onChange={props.form.setCciSoles}
+                  required={props.form.requiresCciSoles()}
                 />
               </FormFieldRow>
             </Show>
@@ -128,26 +128,28 @@ export function AccountsForm(props: {
             <FormFieldRow label="Cuenta en dólares" icon={Moneybag}>
               <Toggle
                 ariaLabel="Cuenta en dólares"
-                value={form.usarDolares()}
+                value={props.form.usarDolares()}
                 onChange={(checked) => {
-                  form.setUsarDolares(checked);
+                  props.form.setUsarDolares(checked);
                   if (!checked) {
-                    form.setSettlementCurrency("PEN");
+                    props.form.setSettlementCurrency("PEN");
                   }
                 }}
               />
             </FormFieldRow>
 
-            <Show when={form.usarDolares()}>
+            <Show when={props.form.usarDolares()}>
               <BankPickerRow
                 label="Banco USD"
-                value={form.bancoDolares()}
-                open={form.showBancoDolaresPicker()}
+                value={props.form.bancoDolares()}
+                open={props.form.showBancoDolaresPicker()}
                 onToggle={() =>
-                  form.setShowBancoDolaresPicker(!form.showBancoDolaresPicker())
+                  props.form.setShowBancoDolaresPicker(
+                    !props.form.showBancoDolaresPicker(),
+                  )
                 }
-                onSelect={form.setBancoDolares}
-                onClose={() => form.setShowBancoDolaresPicker(false)}
+                onSelect={props.form.setBancoDolares}
+                onClose={() => props.form.setShowBancoDolaresPicker(false)}
               />
 
               <FormFieldRow label="Tipo cuenta USD" icon={Package}>
@@ -157,8 +159,8 @@ export function AccountsForm(props: {
                       <Radio
                         name="tipoCuentaDolares"
                         label={kind}
-                        checked={form.tipoCuentaDolares() === kind}
-                        onChange={() => form.setTipoCuentaDolares(kind)}
+                        checked={props.form.tipoCuentaDolares() === kind}
+                        onChange={() => props.form.setTipoCuentaDolares(kind)}
                       />
                     )}
                   </For>
@@ -168,19 +170,19 @@ export function AccountsForm(props: {
               <FormFieldRow label="Nro cuenta USD" icon={Package}>
                 <TextInput
                   sizeVariant="sm"
-                  value={form.nroCuentaDolares()}
-                  onChange={form.setNroCuentaDolares}
-                  required={form.usarDolares()}
+                  value={props.form.nroCuentaDolares()}
+                  onChange={props.form.setNroCuentaDolares}
+                  required={props.form.usarDolares()}
                 />
               </FormFieldRow>
 
-              <Show when={form.requiresCciDolares()}>
+              <Show when={props.form.requiresCciDolares()}>
                 <FormFieldRow label="CCI USD" icon={Package}>
                   <TextInput
                     sizeVariant="sm"
-                    value={form.cciDolares()}
-                    onChange={form.setCciDolares}
-                    required={form.requiresCciDolares()}
+                    value={props.form.cciDolares()}
+                    onChange={props.form.setCciDolares}
+                    required={props.form.requiresCciDolares()}
                   />
                 </FormFieldRow>
               </Show>
@@ -191,15 +193,15 @@ export function AccountsForm(props: {
                 <Radio
                   name="settlementCurrency"
                   label="SOLES"
-                  checked={form.settlementCurrency() === "PEN"}
-                  onChange={() => form.setSettlementCurrency("PEN")}
+                  checked={props.form.settlementCurrency() === "PEN"}
+                  onChange={() => props.form.setSettlementCurrency("PEN")}
                 />
-                <Show when={form.usarDolares()}>
+                <Show when={props.form.usarDolares()}>
                   <Radio
                     name="settlementCurrency"
                     label="USD"
-                    checked={form.settlementCurrency() === "USD"}
-                    onChange={() => form.setSettlementCurrency("USD")}
+                    checked={props.form.settlementCurrency() === "USD"}
+                    onChange={() => props.form.setSettlementCurrency("USD")}
                   />
                 </Show>
               </RadioGroup>

@@ -1,9 +1,9 @@
-import { type JSX } from "@solidjs/web";
 import {
   motion,
   useReducedMotion,
   type Transition,
-} from "@totallynotdavid/solid-motion";
+} from "@risinghq/solid-motion";
+import { type JSX } from "@solidjs/web";
 import { createEffect, createSignal } from "solid-js";
 
 interface SpringParallaxProps {

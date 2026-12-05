@@ -40,7 +40,7 @@ function NavigationButtons(props: {
     <>
       <TopBarTooltip content="Registro anterior">
         <TopBarActionButton
-          ariaLabel="Navegar al registro anterior"
+          aria-label="Navegar al registro anterior"
           iconOnly
           disabled={!props.previousId}
           onClick={() =>
@@ -53,7 +53,7 @@ function NavigationButtons(props: {
 
       <TopBarTooltip content="Registro siguiente">
         <TopBarActionButton
-          ariaLabel="Navegar al siguiente registro"
+          aria-label="Navegar al siguiente registro"
           iconOnly
           disabled={!props.nextId}
           onClick={() => props.nextId && navigate(`/records/${props.nextId}`)}
@@ -127,7 +127,7 @@ export function RecordShowHeaderActions(props: { leadId: string }) {
     <>
       <TopBarTooltip content="Enviar email estará disponible pronto">
         <TopBarActionButton
-          ariaLabel="Enviar email"
+          aria-label="Enviar email"
           label="Enviar email"
           disabled
           class={styles.desktopAction}
@@ -140,12 +140,11 @@ export function RecordShowHeaderActions(props: { leadId: string }) {
         content={isFavorite() ? "Quitar de favoritos" : "Agregar a favoritos"}
       >
         <TopBarActionButton
-          ariaLabel={
+          aria-label={
             isFavorite() ? "Quitar de favoritos" : "Agregar a favoritos"
           }
           iconOnly
           disabled={favoriteBusy()}
-          pressed={isFavorite()}
           onClick={toggleFavorite}
           class={styles.desktopAction}
         >

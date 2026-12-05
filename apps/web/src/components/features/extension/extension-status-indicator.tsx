@@ -74,7 +74,7 @@ export function ExtensionStatusIndicator(props: ExtensionStatusIndicatorProps) {
   return (
     <TopBarTooltip content={status().tooltip}>
       <TopBarActionButton
-        ariaLabel={`Estado de la extensión: ${status().label}`}
+        aria-label={`Estado de la extensión: ${status().label}`}
         label={status().label}
         onClick={props.onOpen}
         class={styles.root}

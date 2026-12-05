@@ -123,18 +123,10 @@ Failure points:
 
 ## WHEN writing SolidJS
 
-Anti-patterns to check before implementing:
+The `solid` skill holds the Solid 2 rules: props, effects, async boundaries,
+actions and composition. Load it before editing a `.tsx` file. This project
+adds:
 
-- Props destructuring breaks reactivity. Use `props.value`, not
-  `const { value } = props`.
-- Components run once, not on every update. Signals drive updates.
-- Signals are functions. Access with `count()`, not `count`.
-- Use `<For>` for reference-keyed objects and `<Index>` for primitive lists.
-- Side effects belong in `createEffect` or `onMount`, never during render.
-- Nest `<Errored>` _inside_ `<Loading>`, never outside. A read that rejects
-  while the pending boundary is still waiting never reaches an error boundary
-  placed outside it: neither fallback renders and the subtree comes out empty.
-  Measured on `/settings/data-sources` with the engine unreachable.
 - Never write an effect whose only job is resetting state when a key changes.
   `createSignal(fn)` is a _writable memo_: it recomputes (and so resets) when
   its dependencies change, and takes local writes in between. That is the
