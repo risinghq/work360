@@ -8,6 +8,10 @@ uv = "0.13.12"
 python = "3.15.2"
 "github:leostera/cargo-gc" = "0.2"
 
+[env]
+# uv takes the Python on PATH, which mise puts first, and never one it manages.
+UV_PYTHON_PREFERENCE = "only-system"
+
 [tasks.install]
 description = "Install Bun, Rust and Python dependencies from their lockfiles"
 run = [
