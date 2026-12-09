@@ -6,6 +6,7 @@ rust = { version = "1.100.1", components = "rustfmt,clippy" }
 bun = "1.4.5"
 uv = "0.13.12"
 python = "3.15.2"
+"github:leostera/cargo-gc" = "0.2"
 
 [tasks.install]
 description = "Install Bun, Rust and Python dependencies from their lockfiles"
@@ -46,7 +47,7 @@ run = "bunx oxfmt --check 'apps/**/*' 'packages/**/*' 'tools/**/*' 'contracts/**
 
 [tasks."lint:rust"]
 description = "Check Rust formatting and lint the workspace"
-run = ["cargo xtask-check", "cargo xtask-fmt", "cargo xtask-clippy"]
+run = ["cargo gc xtask-check", "cargo xtask-fmt", "cargo gc xtask-clippy"]
 
 [tasks."lint:python"]
 description = "Lint and format-check the Python scripts with ruff"
@@ -99,7 +100,7 @@ run = [
   "CRM_EMAIL_TEMPLATES_GENERATED=1 bun --cwd packages/email-composer --bun vitest run",
   "bun --cwd packages/message-channels --bun vitest run",
   "bun --cwd tools/codegen test",
-  "cargo test --workspace --locked",
+  "cargo gc test --workspace --locked",
 ]
 
 [tasks."test:e2e"]
