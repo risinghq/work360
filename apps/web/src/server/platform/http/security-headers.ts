@@ -7,6 +7,8 @@ export interface SecurityHeaderOptions {
   development: boolean;
 }
 
+const MAP_TILES = "https://tiles.openfreemap.org";
+
 export function securityHeaders(
   options: SecurityHeaderOptions,
 ): Record<string, string> {
@@ -21,10 +23,11 @@ export function securityHeaders(
     // Only a script that script-src already admitted can create one.
     "worker-src 'self' blob:",
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
+    `img-src 'self' data: blob: ${MAP_TILES}`,
     "font-src 'self' data:",
-    // The browser reports to Sentry through the same-origin tunnel.
-    "connect-src 'self'",
+    // The browser reports to Sentry through the same-origin tunnel. The map
+    // fetches its style, tiles and glyphs from the tile host.
+    `connect-src 'self' ${MAP_TILES}`,
     "object-src 'none'",
     "frame-ancestors 'none'",
     "form-action 'self'",
@@ -37,7 +40,7 @@ export function securityHeaders(
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "Permissions-Policy":
-      "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+      "camera=(), microphone=(), geolocation=(self), payment=(), usb=()",
     ...(options.development
       ? {}
       : { "Strict-Transport-Security": "max-age=63072000; includeSubDomains" }),

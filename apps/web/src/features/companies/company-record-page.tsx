@@ -12,6 +12,7 @@ import type { CompanyDetailView } from "~/contracts/companies/views";
 import { OBJECTS, objectField } from "~/contracts/objects/registry";
 import { formatAppDateTime } from "~/domain/time/app-time";
 import { companyTimeline } from "~/features/companies/model/company-timeline";
+import { VisitsRelationCard } from "~/features/companies/visits-card";
 import { MeetingsRelationCard } from "~/features/meetings/meetings-card";
 import { RecordBreadcrumb } from "~/features/record-show/header/record-breadcrumb";
 import { RecordPageLayout } from "~/features/record-show/page/record-page-layout";
@@ -81,6 +82,10 @@ export function CompanyRecordPage(props: { companyId: string }) {
           <RecordFieldsWidget object="company" record={detail()} />
           <CompanyPeople detail={detail()} />
           <CompanyCases detail={detail()} />
+          <VisitsRelationCard
+            organizationId={detail().id}
+            activities={detail().activities}
+          />
           <MeetingsRelationCard
             organizationId={detail().id}
             subject={companyDisplayName(detail())}

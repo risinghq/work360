@@ -3,6 +3,7 @@ import { WORKSPACE_CAPACITY } from "./workspace-capacity";
 import { WORKSPACE_CASES } from "./workspace-cases";
 import { WORKSPACE_CORE } from "./workspace-core";
 import { WORKSPACE_FILES } from "./workspace-files";
+import { WORKSPACE_VISIT_LOCATION } from "./workspace-geo";
 import { WORKSPACE_INGEST } from "./workspace-ingest";
 import {
   WORKSPACE_INTEGRATIONS,
@@ -53,4 +54,5 @@ export const WORKSPACE_MIGRATIONS: readonly (readonly string[])[] = [
   WORKSPACE_MEMBER_CONNECTIONS,
   WORKSPACE_MEETING_VIDEO_HOSTS,
   WORKSPACE_SAVED_VIEW_LAYOUT,
+  WORKSPACE_VISIT_LOCATION,
 ];

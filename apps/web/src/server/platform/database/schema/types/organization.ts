@@ -34,7 +34,13 @@ export interface OrganizationsTable {
   phone: string | null;
   email: string | null;
   created_at: Date;
+  // The pin: the first visit sets it, and a visit replaces a guess.
+  latitude: number | null;
+  longitude: number | null;
+  location_source: OrganizationLocationSource | null;
 }
+
+export type OrganizationLocationSource = "visit" | "geocode" | "district";
 
 // Triggers on organizations keep this index; code only reads it with MATCH.
 export interface OrganizationsSearchTable {

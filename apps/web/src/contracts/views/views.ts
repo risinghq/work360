@@ -56,7 +56,7 @@ export interface ViewFilterView {
 
 // The workspace's view of one object, as Twenty's index view: its columns,
 // and the sort and filter a member sees before choosing their own.
-export const VIEW_LAYOUTS = ["table", "calendar", "kanban"] as const;
+export const VIEW_LAYOUTS = ["table", "calendar", "kanban", "map"] as const;
 export type ViewLayout = (typeof VIEW_LAYOUTS)[number];
 
 // Twenty's view has a type (table, calendar or kanban) and, for a board, the

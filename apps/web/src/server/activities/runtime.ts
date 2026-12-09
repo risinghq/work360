@@ -1,10 +1,12 @@
 import type { Kysely } from "kysely";
 
 import type { ActivityOutcomeId } from "~/domain/ids";
+import { createCompaniesRepo } from "~/server/companies/infrastructure/companies-repo";
 import type { WorkspaceDatabase } from "~/server/platform/database/types";
 import { createExecutorUow } from "~/server/platform/database/uow";
 import type { OperationContext } from "~/server/platform/operation/context";
 
+import { logVisit, type LogVisitCommand } from "./application/log-visit";
 import {
   archiveOutcome,
   createOutcome,
@@ -13,6 +15,7 @@ import {
   type UpdateOutcomeCommand,
 } from "./application/outcomes-admin";
 import type { OutcomeSeed } from "./domain/outcome-seed";
+import { createActivitiesRepo } from "./infrastructure/activities-repo";
 import { createOutcomesRepo } from "./infrastructure/outcomes-repo";
 
 export function createActivitiesRuntime(deps: {
@@ -22,8 +25,20 @@ export function createActivitiesRuntime(deps: {
   const uow = createExecutorUow(deps.executor, (tx) => ({
     outcomes: createOutcomesRepo(tx),
   }));
+  const visitUow = createExecutorUow(deps.executor, (tx) => ({
+    activities: createActivitiesRepo(tx),
+    outcomes: createOutcomesRepo(tx),
+    companies: createCompaniesRepo(tx),
+  }));
 
   return {
+    logVisit: (
+      command: Omit<LogVisitCommand, "at">,
+      operation: OperationContext,
+    ) =>
+      visitUow.run((repos) =>
+        logVisit({ ...command, at: operation.operationAt }, repos),
+      ),
     listOutcomes: async () => (await outcomes.listLive()).map(toOutcomeView),
     createOutcome: (command: OutcomeSeed, operation: OperationContext) =>
       createOutcome(command, uow, operation),

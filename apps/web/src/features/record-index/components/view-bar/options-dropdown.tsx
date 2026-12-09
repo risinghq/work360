@@ -8,6 +8,7 @@ import GripVertical from "~/components/icons/grip-vertical";
 import LayoutDashboard from "~/components/icons/layout-dashboard";
 import Link from "~/components/icons/link";
 import List from "~/components/icons/list";
+import MapIcon from "~/components/icons/map";
 import { Checkbox } from "~/components/ui/input/checkbox";
 
 import { useRecordIndex } from "../../context/record-index-context";
@@ -22,6 +23,7 @@ const LAYOUTS = [
   { id: "table", label: "Tabla", icon: List },
   { id: "calendar", label: "Calendario", icon: CalendarDays },
   { id: "kanban", label: "Kanban", icon: LayoutDashboard },
+  { id: "map", label: "Mapa", icon: MapIcon },
 ] as const;
 
 export function OptionsDropdown(props: { onClose: () => void }) {

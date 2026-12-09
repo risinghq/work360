@@ -29,6 +29,7 @@ export interface Reader<E> {
   num(field: string): number;
   posInt(field: string): number;
   numAtLeast(field: string, min: number): number;
+  numInRange(field: string, min: number, max: number): number;
   bool(field: string): boolean;
   enum<T extends string>(field: string, options: readonly T[]): T;
   strList(field: string, opts?: StrListConstraints): string[];
@@ -137,6 +138,19 @@ class RecordReader<E> implements Reader<E> {
   numAtLeast(field: string, min: number): number {
     const value = this.present(field);
     if (typeof value !== "number" || !Number.isFinite(value) || value < min) {
+      this.reject(field, "invalid");
+    }
+    return value;
+  }
+
+  numInRange(field: string, min: number, max: number): number {
+    const value = this.present(field);
+    if (
+      typeof value !== "number" ||
+      !Number.isFinite(value) ||
+      value < min ||
+      value > max
+    ) {
       this.reject(field, "invalid");
     }
     return value;

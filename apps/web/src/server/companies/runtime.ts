@@ -18,6 +18,7 @@ export function createCompaniesRuntime(deps: {
   return {
     search: (text: string, page: CompanyPage, viewer: CompanyViewer) =>
       repo.search(text.trim(), page, viewer),
+    pins: (viewer: CompanyViewer) => repo.pins(viewer),
     read: (id: OrganizationId, viewer: CompanyViewer) =>
       readCompany(id, viewer, repo),
   };

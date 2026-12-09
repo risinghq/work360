@@ -30,6 +30,12 @@ export type NewActivity = {
   endedAt?: Date | null;
   outcomeId?: ActivityOutcomeId | null;
   notes?: string | null;
+  // Where the user stood when they logged a visit.
+  position?: {
+    latitude: number;
+    longitude: number;
+    accuracyMeters: number | null;
+  } | null;
 };
 
 // The single writer of `activities`. Every update is scoped to the caller's
@@ -52,6 +58,9 @@ export function createActivitiesRepo(db: Kysely<WorkspaceDatabase>) {
           ended_at: activity.endedAt ?? null,
           outcome_id: activity.outcomeId ?? null,
           notes: activity.notes ?? null,
+          latitude: activity.position?.latitude ?? null,
+          longitude: activity.position?.longitude ?? null,
+          location_accuracy_m: activity.position?.accuracyMeters ?? null,
         })
         .returning("id")
         .executeTakeFirstOrThrow();

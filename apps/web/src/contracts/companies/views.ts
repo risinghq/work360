@@ -11,6 +11,16 @@ export type CompanySummaryView = {
   createdAt: number;
 };
 
+export type CompanyPinView = {
+  id: string;
+  name: string;
+  district: string | null;
+  latitude: number;
+  longitude: number;
+  // "visit" is where a seller stood; the others are guesses.
+  source: "visit" | "geocode" | "district" | null;
+};
+
 export type CompanyPageView = {
   rows: CompanySummaryView[];
   totalCount: number;

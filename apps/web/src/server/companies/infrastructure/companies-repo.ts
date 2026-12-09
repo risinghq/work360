@@ -9,6 +9,7 @@ import type {
 } from "~/domain/ids";
 import type {
   ActivityChannel,
+  OrganizationLocationSource,
   WorkspaceDatabase,
 } from "~/server/platform/database/types";
 
@@ -37,6 +38,19 @@ export type CompanySummary = {
   email: string | null;
   createdAt: Date;
 };
+
+// A company with a place on the map. `source` says how sure the place is: a
+// visit is exact, a geocode or district centre is a guess.
+export type CompanyPin = {
+  id: OrganizationId;
+  name: string;
+  district: string | null;
+  latitude: number;
+  longitude: number;
+  source: OrganizationLocationSource | null;
+};
+
+const PIN_LIMIT = 5000;
 
 export type CompanyIdentity = CompanySummary & {
   address: string | null;
@@ -115,6 +129,65 @@ export function createCompaniesRepo(db: Kysely<WorkspaceDatabase>) {
   };
 
   return {
+    async exists(id: OrganizationId): Promise<boolean> {
+      const row = await db
+        .selectFrom("organizations")
+        .select("id")
+        .where("id", "=", id)
+        .executeTakeFirst();
+      return row !== undefined;
+    },
+
+    // Every pinned company the viewer may see, for the map. Pins are few, so
+    // the map takes them all and filters nothing.
+    async pins(viewer: CompanyViewer): Promise<CompanyPin[]> {
+      const rows = await visible(viewer)
+        .select(["o.id", "o.legal_name", "o.ruc", "o.district"])
+        .select(["o.latitude", "o.longitude", "o.location_source"])
+        .where("o.latitude", "is not", null)
+        .where("o.longitude", "is not", null)
+        .orderBy("o.seq")
+        .limit(PIN_LIMIT)
+        .execute();
+      return rows.flatMap((row) =>
+        row.latitude === null || row.longitude === null
+          ? []
+          : [
+              {
+                id: row.id,
+                name: row.legal_name ?? row.ruc,
+                district: row.district,
+                latitude: row.latitude,
+                longitude: row.longitude,
+                source: row.location_source,
+              },
+            ],
+      );
+    },
+
+    // A visit pins a company that has no pin yet, and replaces a guessed one
+    // (geocode or district). A pin set by an earlier visit stays.
+    async pinFromVisit(
+      id: OrganizationId,
+      at: { latitude: number; longitude: number },
+    ): Promise<void> {
+      await db
+        .updateTable("organizations")
+        .set({
+          latitude: at.latitude,
+          longitude: at.longitude,
+          location_source: "visit",
+        })
+        .where("id", "=", id)
+        .where((eb) =>
+          eb.or([
+            eb("location_source", "is", null),
+            eb("location_source", "<>", "visit"),
+          ]),
+        )
+        .execute();
+    },
+
     // Digits match the RUC from its start, in RUC order; other text matches
     // any part of the legal name. An empty query lists the visible companies
     // by name, the nameless ones last. The total counts every match.

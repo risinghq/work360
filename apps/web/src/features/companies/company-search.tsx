@@ -3,6 +3,7 @@ import { Errored, createEffect, createSignal } from "solid-js";
 
 import Building2 from "~/components/icons/building-2";
 import { useAuthenticatedSession } from "~/components/providers/authenticated-session-provider";
+import type { MapPin } from "~/components/ui/map/map-view";
 import { RecordLinkChip } from "~/components/ui/record-chip/record-chip";
 import type { CompanySummaryView } from "~/contracts/companies/views";
 import { OBJECTS } from "~/contracts/objects/registry";
@@ -13,7 +14,7 @@ import type { DataGridColumn } from "~/features/data-grid/model/types";
 import { fieldColumn } from "~/features/object-registry/field-column";
 import { RecordIndexScreen } from "~/features/record-index/components/screen";
 import type { RecordIndexDefinition } from "~/features/record-index/model/definition";
-import { companiesQuery } from "~/rpc/companies/queries";
+import { companyPinsQuery, companiesQuery } from "~/rpc/companies/queries";
 
 import styles from "./companies.module.css";
 
@@ -63,6 +64,17 @@ const COMPANY_COLUMNS: ReadonlyArray<DataGridColumn<CompanySummaryView>> = [
   }),
 ];
 
+// Read only while the map layout is showing, so the table never fetches pins.
+const companyMapPins = async (): Promise<ReadonlyArray<MapPin>> =>
+  (await companyPinsQuery()).map((pin) => ({
+    id: pin.id,
+    label: pin.name,
+    detail: pin.district ?? undefined,
+    latitude: pin.latitude,
+    longitude: pin.longitude,
+    exact: pin.source === "visit",
+  }));
+
 export function CompanySearch() {
   const navigate = useNavigate();
   const { currentUser } = useAuthenticatedSession();
@@ -110,6 +122,10 @@ export function CompanySearch() {
       value: text,
       placeholder: "Buscar por RUC o razón social",
       set: (value) => setSearch({ q: value || null }, { replace: true }),
+    },
+    map: {
+      pins: companyMapPins,
+      onOpen: (id: string) => navigate(`/companies/${id}`),
     },
     onRowOpen: (company) => navigate(`/companies/${company.id}`),
     rowOpenIndicator: "route",

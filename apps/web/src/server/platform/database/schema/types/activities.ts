@@ -45,4 +45,12 @@ export interface ActivitiesTable {
   duration_seconds: number | null;
   outcome_id: NullableIdColumn<ActivityOutcomeId>;
   notes: ColumnType<string | null, string | null | undefined, string | null>;
+  // Where the user stood when they logged a visit; both or neither.
+  latitude: ColumnType<number | null, number | null | undefined, never>;
+  longitude: ColumnType<number | null, number | null | undefined, never>;
+  location_accuracy_m: ColumnType<
+    number | null,
+    number | null | undefined,
+    never
+  >;
 }

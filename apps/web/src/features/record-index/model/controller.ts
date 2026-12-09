@@ -95,7 +95,7 @@ export type RecordIndexUiController = {
   };
 };
 
-export type RecordIndexLayout = "table" | "calendar" | "kanban";
+export type RecordIndexLayout = "table" | "calendar" | "kanban" | "map";
 
 export type RecordIndexController<T extends { id: string }> = Omit<
   RecordIndexUiController,
@@ -313,6 +313,7 @@ export function createRecordIndexController<T extends { id: string }>(
     "table",
     ...(definition.calendar ? (["calendar"] as const) : []),
     ...(definition.kanban ? (["kanban"] as const) : []),
+    ...(definition.map ? (["map"] as const) : []),
   ];
   const [layoutDraft, setLayoutDraft] = createSignal<RecordIndexLayout>();
   const [groupDraft, setGroupDraft] = createSignal<string>();
@@ -378,7 +379,7 @@ export function createRecordIndexController<T extends { id: string }>(
     details: createViewDetails(definition, savedView),
     search: definition.search,
     layout:
-      definition.calendar || definition.kanban
+      definition.calendar || definition.kanban || definition.map
         ? {
             available,
             value: layout,

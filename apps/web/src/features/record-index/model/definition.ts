@@ -1,5 +1,6 @@
 import type { Accessor } from "solid-js";
 
+import type { MapPin } from "~/components/ui/map/map-view";
 import type {
   ViewFilterView,
   ViewObject,
@@ -95,6 +96,12 @@ export type RecordIndexDefinition<T extends { id: string }> = Omit<
   // Lets the list show as a board of columns, one per value of a field. Cards
   // open the row; moving a card is left out where a change needs a form.
   kanban?: KanbanConfig<T>;
+  // Lets the list show as a map. The pins are their own list, since a map
+  // wants every located record and the table pages through them.
+  map?: {
+    pins: () => Promise<ReadonlyArray<MapPin>>;
+    onOpen: (id: string) => void;
+  };
   onRowIntent?: (rowId: string) => void;
   rowOpenIndicator?: DataGridRowOpenIndicator;
   loadMore?: Accessor<DataGridLoadMore>;

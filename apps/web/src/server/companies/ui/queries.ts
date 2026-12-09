@@ -1,6 +1,7 @@
 import type {
   CompanyDetailView,
   CompanyPageView,
+  CompanyPinView,
   CompanySummaryView,
 } from "~/contracts/companies/views";
 import {
@@ -86,6 +87,15 @@ export async function searchCompanies(
         totalCount: found.totalCount,
       });
     },
+  });
+}
+
+export async function listCompanyPins(): Promise<CompanyPinView[]> {
+  return executeSessionServerFunction({
+    name: "companies.pins",
+    access: { kind: "permission", permission: "company:read" },
+    execute: async (ctx) =>
+      Ok(await getApplication().companies.pins(viewerOf(ctx.actor))),
   });
 }
 

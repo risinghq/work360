@@ -1,0 +1,31 @@
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+.map {
+  flex: 1;
+  min-height: 320px;
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 8px;
+}
+
+.pin,
+.pinGuess {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #2563eb;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 35%);
+  color: #fff;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pinGuess {
+  border-color: #2563eb;
+  background: #fff;
+  color: #2563eb;
+}

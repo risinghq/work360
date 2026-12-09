@@ -1,5 +1,7 @@
 import { Title } from "@solidjs/meta";
-import { Show } from "solid-js";
+import { createMemo, Show } from "solid-js";
+
+import { MapView } from "~/components/ui/map/map-view";
 
 import { RecordIndexProvider } from "../context/record-index-context";
 import { createRecordIndexController } from "../model/controller";
@@ -9,6 +11,17 @@ import { RecordIndexHeader } from "./header";
 import { RecordIndexKanban } from "./kanban";
 import { RecordIndexPageHeader } from "./record-index-page-header";
 import { RecordIndexTableContainer } from "./table-container";
+
+// Reads the pins only once the map layout shows, so the table never fetches them.
+function RecordIndexMap(props: {
+  label: string;
+  config: NonNullable<RecordIndexDefinition<{ id: string }>["map"]>;
+}) {
+  const pins = createMemo(() => props.config.pins());
+  return (
+    <MapView label={props.label} pins={pins()} onOpen={props.config.onOpen} />
+  );
+}
 
 export function RecordIndexScreen<T extends { id: string }>(props: {
   definition: RecordIndexDefinition<T>;
@@ -41,7 +54,24 @@ export function RecordIndexScreen<T extends { id: string }>(props: {
                 controller.layout?.value() === "calendar" &&
                 controller.definition.calendar
               }
-              fallback={<RecordIndexTableContainer controller={controller} />}
+              fallback={
+                <Show
+                  when={
+                    controller.layout?.value() === "map" &&
+                    controller.definition.map
+                  }
+                  fallback={
+                    <RecordIndexTableContainer controller={controller} />
+                  }
+                >
+                  {(config) => (
+                    <RecordIndexMap
+                      label={controller.definition.ariaLabel}
+                      config={config()}
+                    />
+                  )}
+                </Show>
+              }
             >
               {(config) => (
                 <RecordIndexCalendar

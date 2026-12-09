@@ -1,7 +1,10 @@
 import type { DomainError } from "~/domain/errors";
-import { ActivityOutcomeId } from "~/domain/ids";
+import { ActivityOutcomeId, OrganizationId } from "~/domain/ids";
 import { getApplication } from "~/server/composition/application";
-import { executeSessionServerFunction } from "~/server/platform/action";
+import {
+  executeSessionServerFunction,
+  executeSessionServerFunctionResult,
+} from "~/server/platform/action";
 import {
   parseObject,
   validationFail,
@@ -45,6 +48,45 @@ export async function createOutcome(
       );
       return isErr(result) ? result : Ok({ message: "Resultado creado" });
     },
+  });
+}
+
+/** Logs a visit to a company with the seller's position at the tap. */
+export async function logVisit(input: unknown) {
+  "use server";
+
+  return executeSessionServerFunctionResult({
+    name: "activities.visits.log",
+    access: { kind: "permission", permission: "campaign:work" },
+
+    parse: () =>
+      parseObject(input, validationFail, (r) => ({
+        organizationId: r.id("organizationId", OrganizationId),
+        outcomeId: r.id("outcomeId", ActivityOutcomeId),
+        notes: r.optStr("notes"),
+        position: r.optObj("position", (p) => ({
+          latitude: p.numInRange("latitude", -90, 90),
+          longitude: p.numInRange("longitude", -180, 180),
+          accuracyMeters: p.optNum("accuracyMeters"),
+        })),
+      })),
+
+    telemetry: ({ organizationId }) => ({
+      organizationId,
+    }),
+
+    execute: (ctx, command) =>
+      getApplication().activities.logVisit(
+        {
+          actorUserId: ctx.actor.userId,
+          branchId: ctx.actor.branchId,
+          organizationId: command.organizationId,
+          outcomeId: command.outcomeId,
+          notes: command.notes,
+          position: command.position ?? null,
+        },
+        ctx,
+      ),
   });
 }
 

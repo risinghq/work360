@@ -19,7 +19,7 @@ describe("securityHeaders", () => {
 
     expect(csp.get("script-src")).toBe("'self'");
     expect(csp.get("worker-src")).toBe("'self' blob:");
-    expect(csp.get("connect-src")).toBe("'self'");
+    expect(csp.get("connect-src")).toBe("'self' https://tiles.openfreemap.org");
     expect(csp.get("frame-ancestors")).toBe("'none'");
   });
 
@@ -30,6 +30,12 @@ describe("securityHeaders", () => {
       directives(headers["Content-Security-Policy"]).get("script-src"),
     ).toBe("'self' 'unsafe-inline' 'unsafe-eval'");
     expect(headers["Strict-Transport-Security"]).toBeUndefined();
+  });
+
+  it("lets the page read the device position for a visit", () => {
+    expect(
+      securityHeaders({ development: false })["Permissions-Policy"],
+    ).toContain("geolocation=(self)");
   });
 
   it("sends HSTS from a build", () => {

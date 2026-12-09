@@ -1,6 +1,10 @@
 import { query } from "@solidjs/router";
 
-import { getCompany, searchCompanies } from "~/server/companies/ui/queries";
+import {
+  getCompany,
+  listCompanyPins,
+  searchCompanies,
+} from "~/server/companies/ui/queries";
 
 export const companiesQuery = query(
   async (text: string, limit: number, offset: number) => {
@@ -9,6 +13,11 @@ export const companiesQuery = query(
   },
   "companies.search",
 );
+
+export const companyPinsQuery = query(async () => {
+  "use server";
+  return listCompanyPins();
+}, "companies.pins");
 
 export const companyQuery = query(async (companyId: string) => {
   "use server";
