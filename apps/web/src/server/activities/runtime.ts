@@ -1,6 +1,7 @@
 import type { Kysely } from "kysely";
 
-import type { ActivityOutcomeId } from "~/domain/ids";
+import type { ActivityOutcomeId, UserId } from "~/domain/ids";
+import type { InstantRange } from "~/domain/time/app-time";
 import { createCompaniesRepo } from "~/server/companies/infrastructure/companies-repo";
 import type { WorkspaceDatabase } from "~/server/platform/database/types";
 import { createExecutorUow } from "~/server/platform/database/uow";
@@ -17,11 +18,13 @@ import {
 import type { OutcomeSeed } from "./domain/outcome-seed";
 import { createActivitiesRepo } from "./infrastructure/activities-repo";
 import { createOutcomesRepo } from "./infrastructure/outcomes-repo";
+import { createVisitsReader } from "./infrastructure/visits-reader";
 
 export function createActivitiesRuntime(deps: {
   executor: Kysely<WorkspaceDatabase>;
 }) {
   const outcomes = createOutcomesRepo(deps.executor);
+  const visits = createVisitsReader(deps.executor);
   const uow = createExecutorUow(deps.executor, (tx) => ({
     outcomes: createOutcomesRepo(tx),
   }));
@@ -39,6 +42,8 @@ export function createActivitiesRuntime(deps: {
       visitUow.run((repos) =>
         logVisit({ ...command, at: operation.operationAt }, repos),
       ),
+    listLocatedVisits: (range: InstantRange, onlyUserId: UserId | null) =>
+      visits.listLocated(range, onlyUserId),
     listOutcomes: async () => (await outcomes.listLive()).map(toOutcomeView),
     createOutcome: (command: OutcomeSeed, operation: OperationContext) =>
       createOutcome(command, uow, operation),

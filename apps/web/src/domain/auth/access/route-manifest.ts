@@ -33,6 +33,7 @@ export type AppPath =
   | "/cases"
   | "/meetings"
   | "/companies"
+  | "/visits"
   | "/reports";
 
 // A route's permission already names its module. `module` gates a route that
@@ -88,6 +89,7 @@ export const ROUTE_MANIFEST: Record<AppPath, RouteConfig> = {
   // Every member sees the meetings they organize or are invited to.
   "/meetings": {},
   "/companies": { permission: "company:read" },
+  "/visits": { permission: "campaign:work" },
   "/reports": { permission: "report:read" },
 };
 

@@ -7,6 +7,7 @@ import type { IconComponent } from "~/components/icons/icon-base";
 import Inbox from "~/components/icons/inbox";
 import Info from "~/components/icons/info";
 import LayoutDashboard from "~/components/icons/layout-dashboard";
+import Map from "~/components/icons/map";
 import Moneybag from "~/components/icons/moneybag";
 import Package from "~/components/icons/package";
 import Phone from "~/components/icons/phone";
@@ -29,6 +30,7 @@ export const ICON_BY_ROUTE: Record<RouteIcon, IconComponent> = {
   cases: Inbox,
   meetings: CalendarDays,
   companies: Building2,
+  visits: Map,
   reports: ChartColumn,
   "rate-simulator": Moneybag,
   home: House,

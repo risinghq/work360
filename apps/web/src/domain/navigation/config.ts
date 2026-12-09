@@ -12,6 +12,7 @@ export type RouteIcon =
   | "cases"
   | "meetings"
   | "companies"
+  | "visits"
   | "reports"
   | "rate-simulator"
   | "home"
@@ -98,6 +99,10 @@ export const PAGE_HEADERS = [
   {
     match: /^\/meetings(?:\/.*)?$/,
     header: { label: "Reuniones", icon: "meetings", tileColor: "purple" },
+  },
+  {
+    match: "/visits",
+    header: { label: "Rutas", icon: "visits", tileColor: "blue" },
   },
   {
     match: /^\/companies(?:\/.*)?$/,
@@ -255,6 +260,17 @@ export const SIDEBAR_ENTRIES = [
     tileColor: "blue",
     section: "secondary",
     order: 4,
+    group: "Comercial",
+  },
+  {
+    id: "visits",
+    href: "/visits",
+    activePrefixes: ["/visits"],
+    label: "Rutas",
+    icon: "visits",
+    tileColor: "blue",
+    section: "secondary",
+    order: 5,
     group: "Comercial",
   },
   {
