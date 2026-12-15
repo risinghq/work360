@@ -61,7 +61,7 @@
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^1.72.2",
+    "@cloudflare/vite-plugin": "^2.0.1",
     "@codspeed/vitest-plugin": "^6.1.1",
     "@crm/tsconfig": "workspace:*",
     "@mdx-js/rollup": "^3.1.1",
