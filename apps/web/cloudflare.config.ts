@@ -1,4 +1,4 @@
-import { bindings, defineConfig, exports, triggers } from "cf/config";
+import { bindings, defineConfig, exports } from "cf/config";
 
 export default defineConfig({
   worker: {
@@ -15,8 +15,6 @@ export default defineConfig({
       runWorkerFirst: ["/api/*", "/_server*"],
     },
     domains: ["work360.rising.sh"],
-    // Email Routing sends meeting RSVPs to the worker's email() handler.
-    triggers: [triggers.email({ addresses: ["reuniones@rising.sh"] })],
     // The three classes are live in production with SQLite storage.
     exports: {
       WorkspaceObject: exports.durableObject({ storage: "sqlite" }),

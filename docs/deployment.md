@@ -98,7 +98,9 @@ Guests' calendar replies go to `MEETING_REPLY_ADDRESS`, `reuniones@rising.sh` in
 [`cloudflare.config.ts`](../apps/web/cloudflare.config.ts). An Email Routing
 rule in the rising.sh zone sends that address to the `work360` Worker, whose
 `email` handler records each answer. Without the rule a reply bounces and the
-guest stays "Sin respuesta".
+guest stays "Sin respuesta". The rule is set in the dashboard and not declared
+as a `triggers.email` trigger: the deploy token has no Email Routing scope, and
+a declared trigger fails the deploy with a 403 after the Worker is uploaded.
 
 The deploy sends email through Resend from `work360.rising.sh`, a domain
 verified in Resend with its DNS records in the rising.sh zone. The secret
