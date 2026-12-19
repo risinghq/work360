@@ -128,8 +128,9 @@ export default defineConfig(({ command }) => {
               // release even when told not to create one, which fails.
 
               sourcemaps: {
-                // Client maps would be public assets. The Worker keeps its
-                // map: wrangler fails when index.js names a missing map.
+                // Client maps would be public assets. A Workers build keeps
+                // them out of the upload with .assetsignore. The Worker keeps
+                // its map, which index.js names.
                 filesToDeleteAfterUpload: ["dist/client/**/*.map"],
               },
               telemetry: false,

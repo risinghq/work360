@@ -7,7 +7,7 @@
     "dev:preview-server": "bun --bun vite --configLoader native --config vite.config.ts",
     "build": "bun --env-file=../../.env.production --bun vite build --configLoader native --config vite.config.ts",
     "build:container": "bun --bun vite build --configLoader native --config vite.config.ts",
-    "build:workers": "BUILD_TARGET=workers bun --bun vite build --configLoader native --config vite.config.ts",
+    "build:workers": "BUILD_TARGET=workers vite build --config vite.config.ts",
     "start": "bun run server.ts",
     "lint": "oxlint -c .oxlintrc.json --type-aware --tsconfig tsconfig.json --deny-warnings src tests",
     "typecheck": "tsc --noEmit",
@@ -61,7 +61,7 @@
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^1.72.2",
+    "@cloudflare/vite-plugin": "^2.2.0",
     "@codspeed/vitest-plugin": "^6.1.1",
     "@crm/tsconfig": "workspace:*",
     "@mdx-js/rollup": "^3.1.1",
@@ -72,6 +72,7 @@
     "@types/qrcode": "^1.5.6",
     "@types/three": "^0.187.0",
     "@types/ws": "^8.18.2",
+    "cf": "^1.2.0",
     "eslint-plugin-solid": "^0.20.1",
     "happy-dom": "^21.0.4",
     "remark-frontmatter": "^5.0.0",
@@ -81,7 +82,6 @@
     "seroval": "^1.9.2",
     "vite": "^8.4.2",
     "vitest": "^5.1.2",
-    "wrangler": "^4.173.1",
     "ws": "^8.23.2"
   }
 }

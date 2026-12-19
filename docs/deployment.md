@@ -52,17 +52,22 @@ and fails on a 5xx response.
 
 ## Workers
 
-[`apps/web/wrangler.jsonc`](../apps/web/wrangler.jsonc) deploys the Worker
-`work360` to the custom domain `work360.rising.sh`, with its three Durable
-Object classes, the R2 bucket `work360-files` for files, and the plain
-variables. The bucket must exist before the first deploy:
+[`apps/web/cloudflare.config.ts`](../apps/web/cloudflare.config.ts) deploys the
+Worker `work360` to the custom domain `work360.rising.sh`, with its three
+Durable Object classes, the R2 bucket `work360-files` for files, and the plain
+variables. The bucket must exist before the first deploy. The build runs vite
+under Node, because the Cloudflare plugin cannot load `cloudflare.config.ts` on
+Bun:
 
 ```sh
 cd apps/web
-bunx wrangler r2 bucket create work360-files
+bunx cf r2 buckets create --name work360-files
 bun run build:workers
-bunx wrangler deploy -c dist/worker/wrangler.json
+bunx cf deploy --prebuilt
 ```
+
+The Durable Object classes sit under `exports` with `storage: "sqlite"`. Add a
+class there before a deploy that uses it.
 
 CI runs those two last commands on every master push after Check passes (the
 `deploy` job in [`ci.yml`](../.github/workflows/ci.yml)). The job runs in the
@@ -78,9 +83,10 @@ Deploy by hand only for the first deploy or a broken pipeline.
 The secrets `SESSION_SECRET`, `TOTP_ENCRYPTION_KEY`, `RECOVERY_CODE_PEPPER`,
 `ENGINE_HMAC_SECRET`, `INTEGRATIONS_ENCRYPTION_KEY` and
 `WHATSAPP_WEBHOOK_VERIFY_TOKEN` are set once with
-`bunx wrangler secret bulk FILE -c dist/worker/wrangler.json`. Keep a copy of
-`TOTP_ENCRYPTION_KEY` and `INTEGRATIONS_ENCRYPTION_KEY`: without them, no
-enrolled TOTP secret and no connected Zoom or Google account can be opened.
+`bunx cf workers secrets update NAME --worker work360`, which prompts for the
+value. Keep a copy of `TOTP_ENCRYPTION_KEY` and `INTEGRATIONS_ENCRYPTION_KEY`:
+without them, no enrolled TOTP secret and no connected Zoom or Google account
+can be opened.
 
 `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are secrets of the `work360` OAuth
 client in the `teams-rising-sh` Google project. The client allows the redirect
@@ -89,10 +95,10 @@ URIs `https://work360.rising.sh/api/integrations/google/callback` and
 token belongs to this client, so replacing the client disconnects every member.
 
 Guests' calendar replies go to `MEETING_REPLY_ADDRESS`, `reuniones@rising.sh` in
-[`wrangler.jsonc`](../apps/web/wrangler.jsonc). An Email Routing rule in the
-rising.sh zone sends that address to the `work360` Worker, whose `email` handler
-records each answer. Without the rule a reply bounces and the guest stays "Sin
-respuesta".
+[`cloudflare.config.ts`](../apps/web/cloudflare.config.ts). An Email Routing
+rule in the rising.sh zone sends that address to the `work360` Worker, whose
+`email` handler records each answer. Without the rule a reply bounces and the
+guest stays "Sin respuesta".
 
 The deploy sends email through Resend from `work360.rising.sh`, a domain
 verified in Resend with its DNS records in the rising.sh zone. The secret
@@ -101,18 +107,18 @@ route, so the deploy sends none.
 
 Server errors reach Sentry from the Worker and from each Durable Object once the
 secret `SENTRY_DSN` is set with
-`bunx wrangler secret put SENTRY_DSN -c dist/worker/wrangler.json`. Without it
-the client stays off.
+`bunx cf workers secrets update SENTRY_DSN --worker work360`. Without it the
+client stays off.
 
 The assets binding serves pages and static files without running the Worker, so
 the middleware's security headers never reach them. The Workers build writes
 [`_headers`](https://developers.cloudflare.com/workers/static-assets/headers/)
-into `dist/client` from the same `securityHeaders`, plus a year of immutable
-caching for the content-hashed `/assets/*`. Every other path, the HTML shell
-among them, carries `Cache-Control: no-transform`. That keeps Cloudflare from
-injecting the rising.sh Web Analytics beacon, which the CSP would block, without
-a paid RUM rule. The build also writes `.assetsignore`, which keeps the bundle
-analyzer's report out of the upload.
+into the assets directory from the same `securityHeaders`, plus a year of
+immutable caching for the content-hashed `/assets/*`. Every other path, the HTML
+shell among them, carries `Cache-Control: no-transform`. That keeps Cloudflare
+from injecting the rising.sh Web Analytics beacon, which the CSP would block,
+without a paid RUM rule. The build also writes `.assetsignore`, which keeps the
+bundle analyzer's report and the source maps out of the upload.
 
 A path no asset matches runs the Worker
 ([app-shell.ts](../apps/web/src/server/platform/http/app-shell.ts)). A client
@@ -135,9 +141,9 @@ cd apps/web
 INSTALLATION_PASSWORD=... INSTALLATION_ADMIN_EMAIL=... \
   INSTALLATION_ADMIN_NAMES=... INSTALLATION_ADMIN_SURNAME=... \
   WEB_DATA_DIR=./provisioned bun run provision:prod
-bunx wrangler secret put LOAD_TOKEN -c dist/worker/wrangler.json
+bunx cf workers secrets update LOAD_TOKEN --worker work360
 LOAD_TOKEN=... WEB_DATA_DIR=./provisioned bun run stores:push https://HOST
-bunx wrangler secret delete LOAD_TOKEN -c dist/worker/wrangler.json
+bunx cf workers secrets delete LOAD_TOKEN --worker work360
 ```
 
 `stores:push` prints the rows each store loaded:
@@ -181,11 +187,11 @@ requests, so run it while nobody writes. A store that gains rows between the
 pull and the push refuses the push, so the copy never overwrites newer writes:
 
 ```sh
-bunx wrangler secret put LOAD_TOKEN -c dist/worker/wrangler.json
+bunx cf workers secrets update LOAD_TOKEN --worker work360
 LOAD_TOKEN=... WEB_DATA_DIR=./pulled bun run stores:pull https://HOST
 # a local command writes to ./pulled
 LOAD_TOKEN=... WEB_DATA_DIR=./pulled bun run stores:push https://HOST
-bunx wrangler secret delete LOAD_TOKEN -c dist/worker/wrangler.json
+bunx cf workers secrets delete LOAD_TOKEN --worker work360
 ```
 
 Store names after the URL pull only those stores, such as

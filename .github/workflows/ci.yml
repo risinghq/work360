@@ -92,7 +92,7 @@ jobs:
 
       - name: deploy
         working-directory: apps/web
-        run: bunx wrangler deploy -c dist/worker/wrangler.json
+        run: bunx cf deploy --prebuilt
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
