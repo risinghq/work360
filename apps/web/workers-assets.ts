@@ -19,8 +19,9 @@ export function workersAssetsPlugin(): Plugin {
       this.emitFile({
         type: "asset",
         fileName: ".assetsignore",
-        // The bundle analyzer's report is a build diagnostic, not a page.
-        source: "analyze-data.md\n",
+        // The bundle analyzer's report is a build diagnostic, not a page. A
+        // source map is for Sentry, and an asset is public.
+        source: "analyze-data.md\n*.map\n",
       });
     },
   };
