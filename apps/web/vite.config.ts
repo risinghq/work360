@@ -41,6 +41,12 @@ export default defineConfig(({ command }) => {
   return {
     cacheDir: process.env.VITE_CACHE_DIR,
 
+    build: {
+      // Unset, the Worker's maps follow its observability setting, which is
+      // off, and Sentry gets none for it.
+      sourcemap: uploadSourceMaps && "hidden",
+    },
+
     resolve: {
       // Start mode does not define SolidStart's `~` alias; the app owns it.
       alias: { ...appAlias },
@@ -123,6 +129,7 @@ export default defineConfig(({ command }) => {
               // The release takes the commit SHA. The plugin finalizes a
               // release even when told not to create one, which fails.
 
+              sourcemaps: { delete: true },
               telemetry: false,
             }),
           ]
