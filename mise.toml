@@ -122,12 +122,17 @@ run = "CRM_EMAIL_TEMPLATES_GENERATED=1 bun --cwd apps/web --env-file=../../.env.
 description = "Build the web application"
 run = "bun --cwd apps/web --env-file=../../.env.production --bun vite build --configLoader native --config vite.config.ts"
 
+[tasks."build:workers"]
+description = "Build the web application for Cloudflare Workers"
+run = "bun run --cwd apps/web build:workers"
+
 [tasks.check]
 description = "Run every repository check without writing files"
 run = [
   "mise run lint",
   "mise run typecheck",
   "mise run test",
+  "mise run build:workers",
   "mise run build",
   "mise run test:e2e",
 ]

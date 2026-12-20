@@ -41,10 +41,6 @@ export default defineConfig(({ command }) => {
   return {
     cacheDir: process.env.VITE_CACHE_DIR,
 
-    build: {
-      sourcemap: uploadSourceMaps,
-    },
-
     resolve: {
       // Start mode does not define SolidStart's `~` alias; the app owns it.
       alias: { ...appAlias },
@@ -127,12 +123,6 @@ export default defineConfig(({ command }) => {
               // The release takes the commit SHA. The plugin finalizes a
               // release even when told not to create one, which fails.
 
-              sourcemaps: {
-                // Client maps would be public assets. A Workers build keeps
-                // them out of the upload with .assetsignore. The Worker keeps
-                // its map, which index.js names.
-                filesToDeleteAfterUpload: ["dist/client/**/*.map"],
-              },
               telemetry: false,
             }),
           ]

@@ -120,7 +120,7 @@ immutable caching for the content-hashed `/assets/*`. Every other path, the HTML
 shell among them, carries `Cache-Control: no-transform`. That keeps Cloudflare
 from injecting the rising.sh Web Analytics beacon, which the CSP would block,
 without a paid RUM rule. The build also writes `.assetsignore`, which keeps the
-bundle analyzer's report and the source maps out of the upload.
+bundle analyzer's report out of the upload.
 
 A path no asset matches runs the Worker
 ([app-shell.ts](../apps/web/src/server/platform/http/app-shell.ts)). A client
