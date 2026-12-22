@@ -23,8 +23,8 @@ sha2               = "=0.11.3"
 hex                = "=0.4.3"
 thiserror          = "=2.0.21"
 dashmap            = "=6.2.1"
-tracing            = "=0.1.44"
-tracing-subscriber = { version = "=0.3.23", features = ["env-filter"] }
+tracing            = "=0.1.45"
+tracing-subscriber = { version = "=0.3.24", features = ["env-filter"] }
 dotenvy            = "=0.15.7"
 uuid               = { version = "=1.29.3", features = ["v4"] }
 proptest           = "=1.12.0"
