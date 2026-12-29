@@ -16,12 +16,12 @@
   },
   "dependencies": {
     "@crm/contracts": "workspace:*",
-    "@solidjs/web": "^2.0.5",
-    "solid-js": "^2.0.5"
+    "@solidjs/web": "^2.0.6",
+    "solid-js": "^2.0.6"
   },
   "devDependencies": {
     "@crm/tsconfig": "workspace:*",
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@solidjs/vite-plugin": "^3.0.1",
     "@types/chrome": "^0.3.10",
     "wxt": "^0.21.5"
