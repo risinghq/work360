@@ -6,6 +6,11 @@ export default defineConfig({
     compatibilityDate: "2026-11-01",
     compatibilityFlags: ["nodejs_compat"],
     entrypoint: "src/worker.ts",
+    observability: {
+      enabled: true,
+      redactQueryString: true,
+      issues: { enabled: true },
+    },
     // A stores:push commit swaps a whole workspace; the 327 MB Entel store
     // took 26 s of CPU.
     limits: { cpuMs: 300000 },
